@@ -76,6 +76,11 @@ public class Themes extends SettingsPreferenceFragment implements
     private static final String KEY_UNLOCK_EFFECT_HFR = "lockscreen_unlock_effect_hfr";
     private static final String KEY_WATER_RIPPLE_FULLSCREEN = "lockscreen_water_ripple_fullscreen";
 
+    private static final String KEY_CHARGING_RIPPLE_SHAPE = "wireless_charging_ripple_shape";
+    private static final String KEY_CHARGING_DYNAMIC_COLOR = "wireless_charging_dynamic_color";
+
+    private static final int CHARGING_RIPPLE_SHAPE_GLOW = 3;
+
     private static final int VOLUME_TYPE_AXION = 0;
     private static final int VOLUME_TYPE_REDESIGNED = 1;
 
@@ -88,6 +93,8 @@ public class Themes extends SettingsPreferenceFragment implements
     private SystemSettingListPreference mUnlockAnimation;
     private Preference mUnlockEffectHfr;
     private Preference mWaterRippleFullscreen;
+    private SystemSettingListPreference mChargingRippleShape;
+    private Preference mChargingDynamicColor;
     private ThemeUtils mThemeUtils;
 
     @Override
@@ -135,6 +142,14 @@ public class Themes extends SettingsPreferenceFragment implements
             mUnlockAnimation.setOnPreferenceChangeListener(this);
         }
         updateUnlockRelatedVisibility(unlockAnimation);
+
+        mChargingRippleShape = findPreference(KEY_CHARGING_RIPPLE_SHAPE);
+        mChargingDynamicColor = findPreference(KEY_CHARGING_DYNAMIC_COLOR);
+        if (mChargingRippleShape != null) {
+            mChargingRippleShape.setOnPreferenceChangeListener(this);
+            updateChargingRelatedVisibility(
+                    mChargingRippleShape.getIntValue(CHARGING_RIPPLE_SHAPE_GLOW));
+        }
     }
 
     @Override
@@ -196,6 +211,12 @@ public class Themes extends SettingsPreferenceFragment implements
         }
     }
 
+    private void updateChargingRelatedVisibility(int shape) {
+        if (mChargingDynamicColor != null) {
+            mChargingDynamicColor.setVisible(shape != CHARGING_RIPPLE_SHAPE_GLOW);
+        }
+    }
+
     private int getCurrentVolumeDialogType() {
         return Settings.System.getIntForUser(
                 getContext().getContentResolver(),
@@ -229,6 +250,9 @@ public class Themes extends SettingsPreferenceFragment implements
             Settings.System.putIntForUser(resolver, "freeform_launch_mode",
                     backend == FREEFORM_BACKEND_NATIVE ? 0 : 1, UserHandle.USER_CURRENT);
             updatePopUpViewEnabled(backend);
+            return true;
+        } else if (preference == mChargingRippleShape) {
+            updateChargingRelatedVisibility(Integer.parseInt((String) newValue));
             return true;
         } else if (preference == mVolumeDialogType) {
             SystemUtils.showSystemUiRestartDialog(getActivity());
