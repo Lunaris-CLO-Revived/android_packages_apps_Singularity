@@ -20,6 +20,13 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/sound_title">
 
+    <!-- Multi Audio -->
+    <org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference
+        android:key="separate_app_sound_enabled"
+        android:title="@string/separate_app_sound_title"
+        android:summary="@string/separate_app_sound_summary"
+        android:defaultValue="false"
+        android:fragment="org.lunaris.settings.fragments.sound.SeparateAppSoundSettings" />
     <!-- Volume panel -->
     <PreferenceCategory
         android:key="volume_panel"
