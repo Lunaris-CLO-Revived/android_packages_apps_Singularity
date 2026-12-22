@@ -68,7 +68,6 @@ public class Themes extends SettingsPreferenceFragment implements
 
     private static final int VOLUME_TYPE_AXION = 0;
     private static final int VOLUME_TYPE_REDESIGNED = 1;
-    private static final int VOLUME_TYPE_STOCK = 2;
 
     private Preference mShowCutoutForce;
     private SystemSettingListPreference mVolumeDialogType;
