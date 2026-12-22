@@ -87,6 +87,7 @@
     <string name="udfps_recog_animation_effect_title">UDFPS custom animation</string>
     <string name="udfps_recog_animation_effect_summary">Choose animation effect</string>
     <string name="udfps_custom_footer_text">Set any custom icon in prebuilt icon before switching or applying custom icon\'s After restart device restart systemui once it will fix invisible/blank custom icon issue </string>
+    <string name="udfps_theme_store_override_note">A UDFPS icon is already assigned from Theme Store, so these options are disabled. Reset it in Theme Store to customize the icon here.</string>
 
     <!-- UDFPS Icon Type -->
     <string name="udfps_icon_type_title">Icon type</string>

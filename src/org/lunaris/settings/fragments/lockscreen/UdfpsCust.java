@@ -36,6 +36,7 @@ import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 
+import org.json.JSONObject;
 import org.lunaris.settings.utils.UDFPSUtils;
 import com.android.internal.util.lunaris.VibrationUtils;
 
@@ -47,16 +48,22 @@ public class UdfpsCust extends SettingsPreferenceFragment implements
     private static final String TAG = "UdfpsCust";
 
     private static final String UDFPS_ICON_TYPE = "udfps_icon_type";
-    private static final String UDFPS_ICON = "udfps_icon";
+    private static final String UDFPS_ICON_AOD = "udfps_icon_aod";
+    private static final String UDFPS_ICON = "udfps_icon_picker";
     private static final String UDFPS_CUSTOM_ICON_SELECT = "udfps_custom_icon_select";
+    private static final String UDFPS_CUSTOM_FOOTER = "udfps_custom_footer";
+    private static final String THEME_ENGINE_DATA = "theme_engine_data";
+    private static final String THEME_UDFPS_CATEGORY = "android.theme.customization.udfps_icon";
 
     private static final int REQUEST_PICK_UDFPS_ICON = 10003;
     private static final int ICON_TYPE_PREBUILT = 0;
     private static final int ICON_TYPE_CUSTOM = 1;
 
     private ListPreference mUdfpsIconType;
+    private Preference mUdfpsIconAod;
     private Preference mUdfpsIcon;
     private Preference mUdfpsCustomIconSelect;
+    private Preference mUdfpsFooter;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -79,12 +86,69 @@ public class UdfpsCust extends SettingsPreferenceFragment implements
         }
 
         mUdfpsIcon = findPreference(UDFPS_ICON);
+        mUdfpsIconAod = findPreference(UDFPS_ICON_AOD);
         mUdfpsCustomIconSelect = findPreference(UDFPS_CUSTOM_ICON_SELECT);
+        mUdfpsFooter = findPreference(UDFPS_CUSTOM_FOOTER);
 
+        updateThemeStoreConflictState(resolver);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getActivity() != null) {
+            updateThemeStoreConflictState(getActivity().getContentResolver());
+        }
+    }
+
+    private boolean isThemeStoreUdfpsIconActive(ContentResolver resolver) {
+        String raw = Settings.Secure.getStringForUser(
+                resolver, THEME_ENGINE_DATA, UserHandle.USER_CURRENT);
+        if (raw == null || raw.isEmpty()) return false;
+        try {
+            JSONObject root = new JSONObject(raw);
+            JSONObject categoryThemes = root.optJSONObject("categoryThemes");
+            if (categoryThemes == null) return false;
+            String value = categoryThemes.optString(THEME_UDFPS_CATEGORY, "");
+            return !value.isEmpty()
+                    && !"default".equalsIgnoreCase(value)
+                    && !"none".equalsIgnoreCase(value);
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to parse theme_engine_data", e);
+            return false;
+        }
+    }
+
+    private void updateThemeStoreConflictState(ContentResolver resolver) {
+        boolean themeStoreActive = isThemeStoreUdfpsIconActive(resolver);
         int currentIconType = Settings.System.getIntForUser(resolver,
                 Settings.System.UDFPS_ICON_TYPE, ICON_TYPE_PREBUILT,
                 UserHandle.USER_CURRENT);
-        updateUdfpsPreferencesForIconType(currentIconType);
+
+        if (mUdfpsIconType != null) {
+            mUdfpsIconType.setEnabled(!themeStoreActive);
+            if (themeStoreActive) {
+                mUdfpsIconType.setSummary(R.string.udfps_theme_store_override_note);
+            } else {
+                mUdfpsIconType.setValue(String.valueOf(currentIconType));
+                mUdfpsIconType.setSummary(mUdfpsIconType.getEntry());
+            }
+        }
+        if (mUdfpsIconAod != null) {
+            mUdfpsIconAod.setEnabled(!themeStoreActive);
+        }
+        if (themeStoreActive) {
+            if (mUdfpsIcon != null) mUdfpsIcon.setEnabled(false);
+            if (mUdfpsCustomIconSelect != null) mUdfpsCustomIconSelect.setEnabled(false);
+            if (mUdfpsFooter != null) {
+                mUdfpsFooter.setTitle(R.string.udfps_theme_store_override_note);
+            }
+        } else {
+            updateUdfpsPreferencesForIconType(currentIconType);
+            if (mUdfpsFooter != null) {
+                mUdfpsFooter.setTitle(R.string.udfps_custom_footer_text);
+            }
+        }
     }
 
     private void updateUdfpsPreferencesForIconType(int iconType) {
