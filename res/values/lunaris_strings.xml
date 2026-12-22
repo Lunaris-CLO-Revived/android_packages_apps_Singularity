@@ -3218,4 +3218,13 @@
     <string name="play_store_detach_no_apps">No apps found</string>
     <string name="play_store_detach_footer">Selected apps are hidden from Google Play Store so they will not appear in updates or auto-update. Reopen Play Store if it is already running for changes to take effect.</string>
     <string name="play_store_detach_save_failed">Could not save app selection</string>
+
+    <!-- Pop-Up View (Avium) -->
+    <string name="pop_up_view_category_title">Pop-Up View</string>
+    <string name="pop_up_notification_jump_portrait_title">Open notifications in Pop-Up View (Portrait)</string>
+    <string name="pop_up_notification_jump_portrait_summary">Launch heads-up notifications as floating pop-up windows in portrait</string>
+    <string name="pop_up_notification_jump_landscape_title">Open notifications in Pop-Up View (Landscape)</string>
+    <string name="pop_up_notification_jump_landscape_summary">Launch heads-up notifications as floating pop-up windows in landscape</string>
+    <string name="pop_up_single_tap_action_title">Outside single-tap action</string>
+    <string name="pop_up_double_tap_action_title">Outside double-tap action</string>
 </resources>
