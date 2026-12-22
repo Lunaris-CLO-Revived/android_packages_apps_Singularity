@@ -60,7 +60,6 @@ public class Themes extends SettingsPreferenceFragment implements
 
     private static final String KEY_FORCE_FULL_SCREEN = "display_cutout_force_fullscreen_settings";
     private static final String KEY_VOLUME_DIALOG_TYPE = "volume_dialog_type";
-    private static final String KEY_QUICKSWITCH = "quickswitch";
     private static final String KEY_SHOW_VOLUME_PERCENTAGE = "show_volume_percentage";
     private static final String KEY_AXION_VOLUME_STYLE = "compose_volume_style";
     private static final String KEY_UNLOCK_ANIMATION = "lockscreen_unlock_animation";
@@ -72,7 +71,6 @@ public class Themes extends SettingsPreferenceFragment implements
     private static final int VOLUME_TYPE_STOCK = 2;
 
     private Preference mShowCutoutForce;
-    private Preference mQuickSwitch;
     private SystemSettingListPreference mVolumeDialogType;
     private SystemSettingSwitchPreference mCompactVolumePill;
     private SystemSettingListPreference mAxionVolumeStyle;
@@ -101,11 +99,6 @@ public class Themes extends SettingsPreferenceFragment implements
             mShowCutoutForce = (Preference) findPreference(KEY_FORCE_FULL_SCREEN);
             prefScreen.removePreference(mShowCutoutForce);
         }
-
-        mQuickSwitch = (Preference) prefScreen.findPreference(KEY_QUICKSWITCH);
-        boolean withGoogleApps = android.os.SystemProperties.getBoolean("persist.sys.with_google_apps", false);
-        if (!withGoogleApps)
-            prefScreen.removePreference(mQuickSwitch);
 
         mVolumeDialogType = findPreference(KEY_VOLUME_DIALOG_TYPE);
         if (mVolumeDialogType != null) {
@@ -232,10 +225,6 @@ public class Themes extends SettingsPreferenceFragment implements
                     if (TextUtils.isEmpty(displayCutout)) {
                         keys.add(KEY_FORCE_FULL_SCREEN);
                     }
-
-                    boolean withGoogleApps = android.os.SystemProperties.getBoolean("persist.sys.with_google_apps", false);
-                    if (!withGoogleApps)
-                        keys.add(KEY_QUICKSWITCH);
 
                     return keys;
                 }

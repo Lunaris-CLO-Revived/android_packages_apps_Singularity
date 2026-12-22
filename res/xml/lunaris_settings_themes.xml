@@ -23,13 +23,6 @@
             android:summary="@string/oneui_collapsing_toolbar_summary"
             android:defaultValue="false" />
 
-        <!-- QuickSwitch -->
-        <Preference
-            android:key="quickswitch"
-            android:title="@string/quickswitch_launcher_title" 
-            android:summary="@string/quickswitch_launcher_summary" 
-            android:fragment="org.lunaris.settings.fragments.miscellaneous.QuickSwitch" />
-
         <!-- Themes -->
         <Preference
             android:key="custom_system_theme"
