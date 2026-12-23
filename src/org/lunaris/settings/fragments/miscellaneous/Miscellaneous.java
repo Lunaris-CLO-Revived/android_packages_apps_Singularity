@@ -34,6 +34,7 @@ import com.android.settingslib.search.SearchIndexable;
 
 import org.lunaris.settings.fragments.miscellaneous.SensorBlock;
 import org.lunaris.settings.preferences.GlobalSettingPrimarySwitchPreference;
+import org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference;
 import org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference;
 
 import lineageos.providers.LineageSettings;
@@ -50,6 +51,7 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
 
     private static final String KEY_THREE_FINGERS_SWIPE = "three_fingers_swipe";
     private static final String KEY_MOTION_CUES = "motion_cues_enabled";
+    private static final String KEY_LINK_CLEANER = "link_cleaner_enabled";
     private static final String KEY_INSTALL_BYPASS = "install_bypass_settings";
     private static final long INSTALL_BYPASS_WARNING_DELAY_MS = 4000;
 
@@ -88,6 +90,10 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
         SystemSettingPrimarySwitchPreference motionCues = findPreference(KEY_MOTION_CUES);
         if (motionCues != null) {
             motionCues.loadValue();
+        }
+        SecureSettingPrimarySwitchPreference linkCleaner = findPreference(KEY_LINK_CLEANER);
+        if (linkCleaner != null) {
+            linkCleaner.loadValue();
         }
     }
 
