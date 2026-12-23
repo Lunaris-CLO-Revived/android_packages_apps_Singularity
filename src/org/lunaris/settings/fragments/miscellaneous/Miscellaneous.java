@@ -34,6 +34,7 @@ import com.android.settingslib.search.SearchIndexable;
 
 import org.lunaris.settings.fragments.miscellaneous.SensorBlock;
 import org.lunaris.settings.preferences.GlobalSettingPrimarySwitchPreference;
+import org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference;
 
 import lineageos.providers.LineageSettings;
 
@@ -48,6 +49,7 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
     public static final String TAG = "Miscellaneous";
 
     private static final String KEY_THREE_FINGERS_SWIPE = "three_fingers_swipe";
+    private static final String KEY_MOTION_CUES = "motion_cues_enabled";
     private static final String KEY_INSTALL_BYPASS = "install_bypass_settings";
     private static final long INSTALL_BYPASS_WARNING_DELAY_MS = 4000;
 
@@ -61,6 +63,10 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
 
         addPreferencesFromResource(R.xml.lunaris_settings_miscellaneous);
 
+        Preference motionCues = findPreference(KEY_MOTION_CUES);
+        if (motionCues != null && !MotionCuesSettings.isSupported(getContext())) {
+            motionCues.setVisible(false);
+        }
         Action threeFingersSwipeAction = Action.fromSettings(getContentResolver(),
                 LineageSettings.System.KEY_THREE_FINGERS_SWIPE_ACTION,
                 Action.NOTHING);
@@ -78,6 +84,10 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
                 findPreference("play_store_detach_enabled");
         if (playStoreDetach != null) {
             playStoreDetach.loadValue();
+        }
+        SystemSettingPrimarySwitchPreference motionCues = findPreference(KEY_MOTION_CUES);
+        if (motionCues != null) {
+            motionCues.loadValue();
         }
     }
 
@@ -189,5 +199,14 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
      * For search
      */
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
-            new BaseSearchIndexProvider(R.xml.lunaris_settings_miscellaneous);
+            new BaseSearchIndexProvider(R.xml.lunaris_settings_miscellaneous) {
+
+                @Override
+                public java.util.List<String> getNonIndexableKeys(Context context) {
+                    java.util.List<String> keys = super.getNonIndexableKeys(context);
+                    if (!MotionCuesSettings.isSupported(context))
+                        keys.add(KEY_MOTION_CUES);
+                    return keys;
+                }
+            };
 }
