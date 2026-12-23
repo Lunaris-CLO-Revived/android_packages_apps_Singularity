@@ -59,6 +59,15 @@ public class Themes extends SettingsPreferenceFragment implements
     public static final String TAG = "UserInterface";
 
     private static final String KEY_FORCE_FULL_SCREEN = "display_cutout_force_fullscreen_settings";
+    private static final String KEY_FREEFORM_BACKEND = "freeform_backend";
+    private static final String[] POP_UP_VIEW_KEYS = {
+        "pop_up_notification_jump_portrait",
+        "pop_up_notification_jump_landscape",
+        "pop_up_single_tap_action",
+        "pop_up_double_tap_action",
+    };
+    private static final int FREEFORM_BACKEND_LMO = 0;
+    private static final int FREEFORM_BACKEND_AVIUM = 1;
     private static final String KEY_VOLUME_DIALOG_TYPE = "volume_dialog_type";
     private static final String KEY_SHOW_VOLUME_PERCENTAGE = "show_volume_percentage";
     private static final String KEY_AXION_VOLUME_STYLE = "compose_volume_style";
@@ -70,6 +79,7 @@ public class Themes extends SettingsPreferenceFragment implements
     private static final int VOLUME_TYPE_REDESIGNED = 1;
 
     private Preference mShowCutoutForce;
+    private SystemSettingListPreference mFreeformBackend;
     private SystemSettingListPreference mVolumeDialogType;
     private SystemSettingSwitchPreference mCompactVolumePill;
     private SystemSettingListPreference mAxionVolumeStyle;
@@ -98,6 +108,12 @@ public class Themes extends SettingsPreferenceFragment implements
             mShowCutoutForce = (Preference) findPreference(KEY_FORCE_FULL_SCREEN);
             prefScreen.removePreference(mShowCutoutForce);
         }
+
+        mFreeformBackend = findPreference(KEY_FREEFORM_BACKEND);
+        if (mFreeformBackend != null) {
+            mFreeformBackend.setOnPreferenceChangeListener(this);
+        }
+        updatePopUpViewEnabled(getCurrentFreeformBackend());
 
         mVolumeDialogType = findPreference(KEY_VOLUME_DIALOG_TYPE);
         if (mVolumeDialogType != null) {
@@ -140,6 +156,25 @@ public class Themes extends SettingsPreferenceFragment implements
             mUnlockAnimation.setValue(Integer.toString(unlockAnimation));
         }
         updateUnlockRelatedVisibility(unlockAnimation);
+        updatePopUpViewEnabled(getCurrentFreeformBackend());
+    }
+
+    private int getCurrentFreeformBackend() {
+        return Settings.System.getIntForUser(
+                getContext().getContentResolver(),
+                KEY_FREEFORM_BACKEND,
+                FREEFORM_BACKEND_LMO,
+                UserHandle.USER_CURRENT);
+    }
+
+    private void updatePopUpViewEnabled(int backend) {
+        final boolean aviumEnabled = backend == FREEFORM_BACKEND_AVIUM;
+        for (String key : POP_UP_VIEW_KEYS) {
+            Preference pref = findPreference(key);
+            if (pref != null) {
+                pref.setEnabled(aviumEnabled);
+            }
+        }
     }
 
     private int getCurrentUnlockAnimation() {
@@ -187,6 +222,9 @@ public class Themes extends SettingsPreferenceFragment implements
 
         if (preference == mUnlockAnimation) {
             updateUnlockRelatedVisibility(Integer.parseInt((String) newValue));
+            return true;
+        } else if (preference == mFreeformBackend) {
+            updatePopUpViewEnabled(Integer.parseInt((String) newValue));
             return true;
         } else if (preference == mVolumeDialogType) {
             SystemUtils.showSystemUiRestartDialog(getActivity());

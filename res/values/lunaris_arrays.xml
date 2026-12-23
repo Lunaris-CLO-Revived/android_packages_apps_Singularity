@@ -2096,6 +2096,15 @@
     </string-array>
 
     <!-- Pop-Up View (Avium) -->
+    <string-array name="freeform_backend_entries" translatable="false">
+        <item>@string/freeform_backend_lmo</item>
+        <item>@string/freeform_backend_avium</item>
+    </string-array>
+    <string-array name="freeform_backend_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
     <string-array name="pop_up_tap_action_entries" translatable="false">
         <item>Pin window</item>
         <item>Exit Pop-Up View</item>

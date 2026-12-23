@@ -122,6 +122,15 @@
         android:key="pop_up_view_category"
         android:title="@string/pop_up_view_category_title">
 
+        <org.lunaris.settings.preferences.SystemSettingListPreference
+            android:key="freeform_backend"
+            android:title="@string/freeform_backend_title"
+            android:dialogTitle="@string/freeform_backend_title"
+            android:entries="@array/freeform_backend_entries"
+            android:entryValues="@array/freeform_backend_values"
+            android:summary="%s"
+            android:defaultValue="0" />
+
         <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="pop_up_notification_jump_portrait"
             android:title="@string/pop_up_notification_jump_portrait_title"
