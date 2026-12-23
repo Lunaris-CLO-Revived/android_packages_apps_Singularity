@@ -3225,6 +3225,7 @@
     <string name="freeform_backend_title">Freeform backend</string>
     <string name="freeform_backend_lmo">LMO Freeform</string>
     <string name="freeform_backend_avium">Avium Pop-Up View</string>
+    <string name="freeform_backend_native">AOSP Native Freeform</string>
     <string name="pop_up_notification_jump_portrait_title">Open notifications in Pop-Up View (Portrait)</string>
     <string name="pop_up_notification_jump_portrait_summary">Launch heads-up notifications as floating pop-up windows in portrait</string>
     <string name="pop_up_notification_jump_landscape_title">Open notifications in Pop-Up View (Landscape)</string>

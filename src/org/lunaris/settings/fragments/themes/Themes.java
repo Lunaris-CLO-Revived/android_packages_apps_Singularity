@@ -68,6 +68,7 @@ public class Themes extends SettingsPreferenceFragment implements
     };
     private static final int FREEFORM_BACKEND_LMO = 0;
     private static final int FREEFORM_BACKEND_AVIUM = 1;
+    private static final int FREEFORM_BACKEND_NATIVE = 2;
     private static final String KEY_VOLUME_DIALOG_TYPE = "volume_dialog_type";
     private static final String KEY_SHOW_VOLUME_PERCENTAGE = "show_volume_percentage";
     private static final String KEY_AXION_VOLUME_STYLE = "compose_volume_style";
@@ -224,7 +225,10 @@ public class Themes extends SettingsPreferenceFragment implements
             updateUnlockRelatedVisibility(Integer.parseInt((String) newValue));
             return true;
         } else if (preference == mFreeformBackend) {
-            updatePopUpViewEnabled(Integer.parseInt((String) newValue));
+            final int backend = Integer.parseInt((String) newValue);
+            Settings.System.putIntForUser(resolver, "freeform_launch_mode",
+                    backend == FREEFORM_BACKEND_NATIVE ? 0 : 1, UserHandle.USER_CURRENT);
+            updatePopUpViewEnabled(backend);
             return true;
         } else if (preference == mVolumeDialogType) {
             SystemUtils.showSystemUiRestartDialog(getActivity());
