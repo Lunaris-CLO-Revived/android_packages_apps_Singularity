@@ -235,13 +235,6 @@
             android:summary="@string/screen_on_memory_reclaim_summary"
             android:defaultValue="false" />
 
-        <!-- Pocket Judge -->
-        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
-            android:key="pocket_judge"
-            android:title="@string/pocket_judge_title"
-            android:summary="@string/pocket_judge_summary"
-            android:defaultValue="false" />
-
         <!-- Edge scrolling intensity -->
         <Preference
             android:key="haptics_settings"

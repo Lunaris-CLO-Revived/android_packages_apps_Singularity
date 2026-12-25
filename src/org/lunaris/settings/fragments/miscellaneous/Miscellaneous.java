@@ -16,15 +16,12 @@
 package org.lunaris.settings.fragments.miscellaneous;
 
 import android.content.ContentResolver;
-import android.content.Context;
-import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.UserHandle;
 import android.view.View;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
-import androidx.preference.PreferenceScreen;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
@@ -34,8 +31,6 @@ import com.android.settingslib.search.SearchIndexable;
 
 import org.lunaris.settings.fragments.miscellaneous.SensorBlock;
 import org.lunaris.settings.preferences.GlobalSettingPrimarySwitchPreference;
-
-import java.util.List;
 
 import lineageos.providers.LineageSettings;
 
@@ -49,10 +44,8 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
 
     public static final String TAG = "Miscellaneous";
 
-    private static final String POCKET_JUDGE = "pocket_judge";
     private static final String KEY_THREE_FINGERS_SWIPE = "three_fingers_swipe";
 
-    private Preference mPocketJudge;
     private ListPreference mThreeFingersSwipeAction;
 
     @Override
@@ -60,15 +53,6 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
         super.onCreate(savedInstanceState);
 
         addPreferencesFromResource(R.xml.lunaris_settings_miscellaneous);
-
-        final PreferenceScreen prefScreen = getPreferenceScreen();
-        final Resources res = getResources();
-
-        mPocketJudge = (Preference) prefScreen.findPreference(POCKET_JUDGE);
-        boolean mPocketJudgeSupported = res.getBoolean(
-                com.android.internal.R.bool.config_pocketModeSupported);
-        if (!mPocketJudgeSupported)
-            prefScreen.removePreference(mPocketJudge);
 
         Action threeFingersSwipeAction = Action.fromSettings(getContentResolver(),
                 LineageSettings.System.KEY_THREE_FINGERS_SWIPE_ACTION,
@@ -142,19 +126,5 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
      * For search
      */
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
-            new BaseSearchIndexProvider(R.xml.lunaris_settings_miscellaneous) {
-
-                @Override
-                public List<String> getNonIndexableKeys(Context context) {
-                    List<String> keys = super.getNonIndexableKeys(context);
-                    final Resources res = context.getResources();
-
-                    boolean mPocketJudgeSupported = res.getBoolean(
-                            com.android.internal.R.bool.config_pocketModeSupported);
-                    if (!mPocketJudgeSupported)
-                        keys.add(POCKET_JUDGE);
-
-                    return keys;
-                }
-            };
+            new BaseSearchIndexProvider(R.xml.lunaris_settings_miscellaneous);
 }

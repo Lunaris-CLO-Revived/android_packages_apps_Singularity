@@ -231,12 +231,6 @@
     <PreferenceCategory
         android:title="@string/gestures_title">
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
-            android:key="double_tap_sleep_gesture"
-            android:title="@string/statusbar_doubletap_sleep_title"
-            android:summary="@string/statusbar_doubletap_sleep_summary"
-            android:defaultValue="true" />
-
         <lineageos.preference.LineageSystemSettingListPreference
             android:key="qs_quick_pulldown"
             android:title="@string/status_bar_quick_qs_pulldown_title"
