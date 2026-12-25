@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 Lunaris CLO
+     SPDX-License-Identifier: Apache-2.0
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:paddingTop="20dp"
+    android:paddingBottom="16dp">
+
+    <!-- Phone preview showing top/bottom Screen Shade with clear viewing slit -->
+    <FrameLayout
+        android:layout_width="148dp"
+        android:layout_height="276dp"
+        android:background="@drawable/anti_peep_preview_frame"
+        android:clipToOutline="true">
+
+        <!-- Top dark shade -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_gravity="top"
+            android:background="#B3000000" />
+
+        <!-- Clear viewing slit -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_gravity="top"
+            android:layout_marginTop="120dp"
+            android:background="#26FFFFFF" />
+
+        <!-- Bottom dark shade -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="104dp"
+            android:layout_gravity="bottom"
+            android:background="#B3000000" />
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:paddingHorizontal="24dp"
+        android:gravity="center"
+        android:text="@string/anti_peeping_preview_hint"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:textColor="?android:attr/textColorSecondary" />
+</LinearLayout>

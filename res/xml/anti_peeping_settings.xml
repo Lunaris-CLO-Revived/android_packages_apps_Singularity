@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 Lunaris CLO
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
+    android:title="@string/anti_peeping_title">
+
+    <com.android.settingslib.widget.LayoutPreference
+        android:key="anti_peep_preview"
+        android:layout="@layout/anti_peep_preview"
+        android:selectable="false" />
+
+    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+        android:key="anti_peep_enabled"
+        android:title="@string/anti_peeping_title"
+        android:summary="@string/anti_peeping_summary"
+        android:defaultValue="false" />
+
+    <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+        android:key="anti_peep_opacity"
+        android:title="@string/anti_peeping_opacity_title"
+        android:summary="@string/anti_peeping_opacity_summary"
+        settings:min="10"
+        android:max="95"
+        android:defaultValue="75"
+        settings:units="%" />
+
+    <Preference
+        android:key="anti_peep_reset"
+        android:title="@string/anti_peeping_reset_title"
+        android:summary="@string/anti_peeping_reset_summary" />
+
+</PreferenceScreen>
