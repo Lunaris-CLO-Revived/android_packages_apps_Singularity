@@ -10,6 +10,16 @@
         android:key="lockscreen_interface_category"
         android:title="@string/lockscreen_interface_category">
 
+        <Preference
+            android:key="lock_styles_editor"
+            android:title="@string/lock_styles_title"
+            android:summary="@string/lock_styles_summary">
+            <intent
+                android:action="com.android.wallpaper.action.LOCK_SCREENS"
+                android:targetPackage="org.lunaris.lockstyles"
+                android:targetClass="org.lunaris.lockstyles.ui.LockScreenGalleryActivity" />
+        </Preference>
+
         <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="lockscreen_dark_status_bar"
             android:title="@string/lockscreen_dark_status_bar_title"

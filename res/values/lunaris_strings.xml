@@ -3232,4 +3232,8 @@
     <string name="pop_up_notification_jump_landscape_summary">Launch heads-up notifications as floating pop-up windows in landscape</string>
     <string name="pop_up_single_tap_action_title">Outside single-tap action</string>
     <string name="pop_up_double_tap_action_title">Outside double-tap action</string>
+
+    <!-- Lock Styles -->
+    <string name="lock_styles_title">Lock screen styles</string>
+    <string name="lock_styles_summary">Customize lock screen clock, fonts, depth, widgets and shortcuts</string>
 </resources>
