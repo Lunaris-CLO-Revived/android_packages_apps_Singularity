@@ -62,6 +62,16 @@ class DynamicBar : SettingsPreferenceFragment() {
             if (isLockscreen) R.xml.dynamic_bar_lockscreen else R.xml.dynamic_bar
         )
 
+        if (!isLockscreen) {
+            findPreference<Preference>(SETTINGS_KEY_ENABLED)?.setOnPreferenceChangeListener { _, newValue ->
+                if (newValue == true) {
+                    Settings.System.putIntForUser(
+                        resolver, "status_bar_show_dynamic_island", 0, UserHandle.USER_CURRENT
+                    )
+                }
+                true
+            }
+        }
         setupKeyguardSubPrefs()
         setupEventToggles()
         updateCompactNotificationVisibility()

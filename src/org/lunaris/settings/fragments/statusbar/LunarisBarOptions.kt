@@ -285,6 +285,16 @@ internal val lunarisBarFeatureOptions =
                 if (
                     it in
                         listOf(
+                            "battery",
+                            "bluetooth",
+                            "calls",
+                            "notifications",
+                            "ongoing_activities",
+                            "hotspot",
+                            "vpn",
+                            "ringer",
+                            "timer",
+                            "audio_recording",
                             "media_controls",
                             "screen_recording",
                             "alarms",

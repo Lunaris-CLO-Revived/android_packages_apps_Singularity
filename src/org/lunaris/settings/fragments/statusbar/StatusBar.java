@@ -83,6 +83,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
     private static final String CARRIER_NAME = "lockscreen_show_carrier";
     private static final String CUSTOM_CARRIER_LABEL = "lockscreen_show_custom_carrier_text";
     private static final String DYNAMIC_ISLAND = "status_bar_show_dynamic_island";
+    private static final String DYNAMIC_BAR = "ax_dynamic_bar_enabled";
 
     private static final int PULLDOWN_DIR_NONE = 0;
     private static final int PULLDOWN_DIR_RIGHT = 1;
@@ -100,6 +101,8 @@ public class StatusBar extends SettingsPreferenceFragment implements
     private Preference mLogoCustomImage;
     private Preference mLogoStyle;
     private Preference mCustomCarrierTextPref;
+    private SystemSettingPrimarySwitchPreference mDynamicIsland;
+    private SecureSettingPrimarySwitchPreference mDynamicBar;
     private String mCustomCarrierText;
 
     @Override
@@ -166,6 +169,15 @@ public class StatusBar extends SettingsPreferenceFragment implements
 
         mLogoCustomImage = findPreference(LOGO_CUSTOM_IMAGE);
         updateCustomImagePrefVisibility();
+
+        mDynamicIsland = findPreference(DYNAMIC_ISLAND);
+        if (mDynamicIsland != null) {
+            mDynamicIsland.setOnPreferenceChangeListener(this);
+        }
+        mDynamicBar = findPreference(DYNAMIC_BAR);
+        if (mDynamicBar != null) {
+            mDynamicBar.setOnPreferenceChangeListener(this);
+        }
 
         // Adjust status bar preferences for RTL
         if (getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
@@ -236,6 +248,22 @@ public class StatusBar extends SettingsPreferenceFragment implements
             return true;
         } else if (preference == mStatusBarIconOrderLegacy) {
             SystemUtils.showSystemUiRestartDialog(getActivity());
+            return true;
+        } else if (preference == mDynamicIsland) {
+            if (Boolean.TRUE.equals(newValue)) {
+                Settings.Secure.putIntForUser(resolver, DYNAMIC_BAR, 0, UserHandle.USER_CURRENT);
+                if (mDynamicBar != null) {
+                    mDynamicBar.setChecked(false);
+                }
+            }
+            return true;
+        } else if (preference == mDynamicBar) {
+            if (Boolean.TRUE.equals(newValue)) {
+                Settings.System.putIntForUser(resolver, DYNAMIC_ISLAND, 0, UserHandle.USER_CURRENT);
+                if (mDynamicIsland != null) {
+                    mDynamicIsland.setChecked(false);
+                }
+            }
             return true;
         }
         return false;

@@ -9,6 +9,7 @@ import android.app.AlertDialog
 import android.content.ComponentName
 import android.graphics.Color
 import android.os.Bundle
+import android.provider.Settings
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
@@ -58,7 +59,16 @@ class DynamicIslandSettings : LunarisBarPreferenceFragment() {
             val preference = findPreference<Preference>(option.key) ?: continue
             preference.isVisible = editor.available(option)
             bindOption(preference, option.copy(default = editor.defaultValue(option)), editor.read(option)) {
-                changed(editor.set(option, it))
+                val saved = changed(editor.set(option, it))
+                if (saved && option.key == "status_bar_show_dynamic_island" && it != 0) {
+                    Settings.Secure.putIntForUser(
+                        requireContext().contentResolver,
+                        "ax_dynamic_bar_enabled",
+                        0,
+                        editor.userId,
+                    )
+                }
+                saved
             }
             if (option.key == "media_background") {
                 preference.isEnabled = !editor.isMorph
