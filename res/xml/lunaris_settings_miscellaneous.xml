@@ -68,14 +68,6 @@
                 android:targetClass="com.lunaris.optimizer.MainActivity" />
         </Preference>
 
-        <!-- Anti-Peeping screen shade -->
-        <org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference
-            android:key="anti_peep_enabled"
-            android:title="@string/anti_peeping_title"
-            android:summary="@string/anti_peeping_summary"
-            android:defaultValue="false"
-            android:fragment="org.lunaris.settings.fragments.miscellaneous.AntiPeepingSettings" />
-
         <!-- Application downgrade -->
         <org.lunaris.settings.preferences.GlobalSettingSwitchPreference
             android:key="pm_downgrade_allowed"
@@ -135,6 +127,14 @@
 
     <PreferenceCategory
         android:title="@string/extras_category_title">
+
+        <!-- Anti-Peeping screen shade -->
+        <org.lunaris.settings.preferences.SystemSettingPrimarySwitchPreference
+            android:key="anti_peep_enabled"
+            android:title="@string/anti_peeping_title"
+            android:summary="@string/anti_peeping_summary"
+            android:defaultValue="false"
+            android:fragment="org.lunaris.settings.fragments.miscellaneous.AntiPeepingSettings" />
 
         <Preference
             android:key="hybrid_rendering_settings"
