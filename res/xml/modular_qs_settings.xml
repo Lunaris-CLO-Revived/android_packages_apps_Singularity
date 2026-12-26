@@ -35,12 +35,6 @@
         android:fragment="org.lunaris.settings.fragments.quicksettings.modular.ModularQsTileBackgroundSettings" />
 
     <Preference
-        android:key="modular_qs_rim"
-        android:title="@string/modular_qs_rim_title"
-        android:summary="@string/modular_qs_rim_summary"
-        android:fragment="org.lunaris.settings.fragments.quicksettings.modular.ModularQsRimSettings" />
-
-    <Preference
         android:key="modular_qs_spacing"
         android:title="@string/modular_qs_spacing_title"
         android:summary="@string/modular_qs_spacing_summary"
