@@ -86,7 +86,7 @@ public class Notifications extends SettingsPreferenceFragment implements
 
         mBatLights = (Preference) prefScreen.findPreference(BATTERY_LIGHTS_PREF);
         boolean mBatLightsSupported = res.getInteger(
-                org.lineageos.platform.internal.R.integer.config_deviceLightCapabilities) >= 64;
+                com.android.internal.R.integer.config_deviceLightCapabilities) >= 64;
         if (!mBatLightsSupported)
             prefScreen.removePreference(mBatLights);
 
@@ -181,7 +181,7 @@ public class Notifications extends SettingsPreferenceFragment implements
                     final Resources res = context.getResources();
 
                     boolean mBatLightsSupported = res.getInteger(
-                            org.lineageos.platform.internal.R.integer.config_deviceLightCapabilities) >= 64;
+                            com.android.internal.R.integer.config_deviceLightCapabilities) >= 64;
                     if (!mBatLightsSupported)
                         keys.add(BATTERY_LIGHTS_PREF);
 

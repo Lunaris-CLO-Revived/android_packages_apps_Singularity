@@ -45,8 +45,6 @@ import org.lunaris.settings.utils.TelephonyUtils;
 import java.util.List;
 import java.util.ArrayList;
 
-import lineageos.providers.LineageSettings;
-
 import com.android.internal.util.lunaris.VibrationUtils;
 
 @SearchIndexable
@@ -75,8 +73,8 @@ public class Sound extends SettingsPreferenceFragment {
         final Context context = getContext();
         final PreferenceScreen prefScreen = getPreferenceScreen();
 
-        boolean isAudioPanelOnLeft = LineageSettings.Secure.getIntForUser(context.getContentResolver(),
-                LineageSettings.Secure.VOLUME_PANEL_ON_LEFT, isAudioPanelOnLeftSide(context) ? 1 : 0,
+        boolean isAudioPanelOnLeft = Settings.Secure.getIntForUser(context.getContentResolver(),
+                Settings.Secure.VOLUME_PANEL_ON_LEFT, isAudioPanelOnLeftSide(context) ? 1 : 0,
                 UserHandle.USER_CURRENT) != 0;
 
         mVolumePanelLeft = prefScreen.findPreference(KEY_VOLUME_PANEL_LEFT);
@@ -107,15 +105,7 @@ public class Sound extends SettingsPreferenceFragment {
     }
 
     private static boolean isAudioPanelOnLeftSide(Context context) {
-        try {
-            Context con = context.createPackageContext("org.lineageos.lineagesettings", 0);
-            int id = con.getResources().getIdentifier("def_volume_panel_on_left",
-                    "bool", "org.lineageos.lineagesettings");
-            if (id <= 0) return false;
-            return con.getResources().getBoolean(id);
-        } catch (Exception e) {
-            return false;
-        }
+        return false;
     }
 
     @Override

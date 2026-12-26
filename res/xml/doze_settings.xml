@@ -56,13 +56,6 @@
         android:dependency="doze_peek"
         android:summary="%s" />
 
-    <lineageos.preference.RemotePreference
-        android:key="doze_device_settings"
-        android:title="@string/doze_additional_settings_title"
-        android:summary="@string/doze_additional_settings_summary">
-        <intent
-            android:action="org.lineageos.settings.device.DOZE_SETTINGS" />
-    </lineageos.preference.RemotePreference>
 
     <PreferenceCategory
         android:key="ambient_display_category"

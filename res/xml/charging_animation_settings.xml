@@ -21,7 +21,7 @@
     android:title="@string/charging_animation_title">
 
     <!-- Enable/Disable -->
-    <lineageos.preference.SystemSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SystemSettingMainSwitchPreference
         android:key="charging_animation_enabled"
         android:title="@string/enable"
         android:defaultValue="false" />

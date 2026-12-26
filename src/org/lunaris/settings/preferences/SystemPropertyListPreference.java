@@ -22,7 +22,6 @@ import android.util.AttributeSet;
 
 import com.android.settingslib.development.SystemPropPoker;
 
-import lineageos.preference.SelfRemovingListPreference;
 
 public class SystemPropertyListPreference extends SelfRemovingListPreference {
 
@@ -38,18 +37,15 @@ public class SystemPropertyListPreference extends SelfRemovingListPreference {
         super(context);
     }
 
-    @Override
     protected boolean isPersisted() {
         return !SystemProperties.get(getKey(), "").isEmpty();
     }
 
-    @Override
     protected void putString(String key, String value) {
         SystemProperties.set(key, value);
         SystemPropPoker.getInstance().poke();
     }
 
-    @Override
     protected String getString(String key, String defaultValue) {
         return SystemProperties.get(key, defaultValue);
     }

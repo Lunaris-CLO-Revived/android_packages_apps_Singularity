@@ -51,8 +51,6 @@ import org.lunaris.settings.preferences.SystemSettingSeekBarPreference;
 import org.lunaris.settings.utils.DeviceUtils;
 import org.lunaris.settings.utils.SystemUtils;
 
-import lineageos.providers.LineageSettings;
-
 import com.android.internal.util.lunaris.VibrationUtils;
 
 import java.util.List;
@@ -163,8 +161,8 @@ public class QuickSettings extends SettingsPreferenceFragment implements
 
         mShowBrightnessSlider = findPreference(KEY_SHOW_BRIGHTNESS_SLIDER);
         mShowBrightnessSlider.setOnPreferenceChangeListener(this);
-        boolean showSlider = LineageSettings.Secure.getIntForUser(resolver,
-                LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER, 1, UserHandle.USER_CURRENT) > 0;
+        boolean showSlider = Settings.Secure.getIntForUser(resolver,
+                Settings.Secure.QS_SHOW_BRIGHTNESS_SLIDER, 1, UserHandle.USER_CURRENT) > 0;
 
         mBrightnessSliderPosition = findPreference(KEY_BRIGHTNESS_SLIDER_POSITION);
         mBrightnessSliderPosition.setEnabled(showSlider);
@@ -318,8 +316,8 @@ public class QuickSettings extends SettingsPreferenceFragment implements
                 preference.setVisible(!enabled || sliderHaptic);
                 if (sliderHaptic) {
                     boolean showSlider = brightnessHaptic
-                            ? LineageSettings.Secure.getIntForUser(resolver,
-                                    LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER, 1,
+                            ? Settings.Secure.getIntForUser(resolver,
+                                    Settings.Secure.QS_SHOW_BRIGHTNESS_SLIDER, 1,
                                     UserHandle.USER_CURRENT) > 0
                             : Settings.System.getIntForUser(resolver, KEY_SHOW_VOLUME_SLIDER, 0,
                                     UserHandle.USER_CURRENT) > 0;

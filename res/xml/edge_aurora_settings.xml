@@ -11,7 +11,7 @@
         android:selectable="false"
         settings:searchable="false" />
 
-    <lineageos.preference.SystemSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SystemSettingMainSwitchPreference
         android:key="edge_aurora_enabled"
         android:title="@string/edge_aurora_enable"
         android:defaultValue="false" />

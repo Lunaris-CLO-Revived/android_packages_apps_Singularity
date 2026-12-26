@@ -32,7 +32,7 @@
         android:key="volume_panel"
         android:title="@string/volume_panel_category" >
 
-        <lineageos.preference.LineageSecureSettingSwitchPreference
+        <org.lunaris.settings.preferences.SecureSettingSwitchPreference
             android:key="volume_panel_on_left"
             android:title="@string/volume_panel_on_left_title" />
 

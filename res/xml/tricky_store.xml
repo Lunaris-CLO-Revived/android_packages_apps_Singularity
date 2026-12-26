@@ -17,7 +17,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/tricky_store_title">
 
-    <lineageos.preference.SystemSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SystemSettingMainSwitchPreference
         android:key="spoof_trickystore_enabled"
         android:title="@string/tricky_store_title"
         android:summary="@string/tricky_store_summary"

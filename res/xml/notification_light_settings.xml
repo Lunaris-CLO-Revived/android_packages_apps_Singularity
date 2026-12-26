@@ -18,7 +18,7 @@
         android:key="notification_lights"
         android:title="@string/notification_light_title">
 
-    <lineageos.preference.SystemSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SystemSettingMainSwitchPreference
         android:key="notification_light_pulse"
         android:title="@string/notification_light_enable_title" />
 
@@ -26,7 +26,7 @@
         android:key="general_section"
         android:title="@string/notification_light_general_title">
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="notification_light_color_auto"
             android:title="@string/notification_light_automagic"
             android:dependency="notification_light_pulse"
@@ -38,7 +38,7 @@
             android:persistent="false"
             android:dependency="notification_light_pulse" />
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="notification_light_pulse_override"
             android:title="@string/notification_light_override"
             android:dependency="notification_light_pulse" />
@@ -66,12 +66,12 @@
         android:key="advanced_section"
         android:title="@string/notification_light_advanced_title">
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="notification_light_screen_on_enable"
             android:title="@string/notification_light_screen_on"
             android:dependency="notification_light_pulse" />
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="notification_light_pulse_custom_enable"
             android:title="@string/notification_light_use_custom"
             android:dependency="notification_light_pulse" />

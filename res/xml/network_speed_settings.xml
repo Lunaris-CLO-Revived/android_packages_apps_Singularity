@@ -6,7 +6,7 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/network_speed_settings_title">
 
-    <lineageos.preference.SystemSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SystemSettingMainSwitchPreference
         android:key="network_speed_enabled"
         android:title="@string/network_speed_enabled_title"
         android:summary="@string/network_speed_enabled_summary"

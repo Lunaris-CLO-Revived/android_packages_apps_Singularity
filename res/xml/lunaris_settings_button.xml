@@ -48,15 +48,8 @@
             android:title="@string/swap_capacitive_keys_title"
             android:summary="@string/swap_capacitive_keys_summary" />
 
-        <lineageos.preference.RemotePreference
-            android:key="additional_buttons"
-            android:title="@string/additional_buttons_title"
-            lineage:requiresAction="org.lineageos.settings.device.ADDITIONAL_BUTTONS_SETTINGS">
-            <intent
-                 android:action="org.lineageos.settings.device.ADDITIONAL_BUTTONS_SETTINGS" />
-        </lineageos.preference.RemotePreference>
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="click_partial_screenshot"
             android:title="@string/click_partial_screenshot_title"
             android:summary="@string/click_partial_screenshot_summary"
@@ -146,12 +139,11 @@
             android:summary="@string/power_end_call_summary"
             android:persistent="false"/>
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="torch_long_press_power_gesture"
             android:title="@string/torch_long_press_power_gesture_title"
             android:summary="@string/torch_long_press_power_gesture_desc"
-            android:defaultValue="false"
-            lineage:requiresConfig="@*android:bool/config_supportLongPressPowerWhenNonInteractive" />
+            android:defaultValue="false" />
 
         <org.lunaris.settings.preferences.LineageSystemSettingSeekBarPreference
             android:key="torch_long_press_power_timeout"
@@ -162,8 +154,7 @@
             android:max="600"
             settings:min="0"
             settings:interval="10"
-            settings:units="@string/unit_seconds"
-            lineage:requiresConfig="@*android:bool/config_supportLongPressPowerWhenNonInteractive" />
+            settings:units="@string/unit_seconds" />
 
     </PreferenceCategory>
 
@@ -171,7 +162,7 @@
         android:key="home_key"
         android:title="@string/hardware_keys_home_key_title" >
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="home_wake_screen"
             android:title="@string/button_wake_title"
             android:summary="@string/button_wake_summary"
@@ -204,7 +195,7 @@
         android:key="back_key"
         android:title="@string/hardware_keys_back_key_title" >
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="back_wake_screen"
             android:title="@string/button_wake_title"
             android:summary="@string/button_wake_summary"
@@ -224,7 +215,7 @@
         android:key="menu_key"
         android:title="@string/hardware_keys_menu_key_title" >
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="menu_wake_screen"
             android:title="@string/button_wake_title"
             android:summary="@string/button_wake_summary"
@@ -251,7 +242,7 @@
         android:key="assist_key"
         android:title="@string/hardware_keys_assist_key_title" >
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="assist_wake_screen"
             android:title="@string/button_wake_title"
             android:summary="@string/button_wake_summary"
@@ -279,7 +270,7 @@
         android:key="app_switch_key"
         android:title="@string/hardware_keys_appswitch_key_title" >
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="app_switch_wake_screen"
             android:title="@string/button_wake_title"
             android:summary="@string/button_wake_summary"
@@ -314,19 +305,19 @@
         android:key="camera_key"
         android:title="@string/hardware_keys_camera_key_title">
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="camera_wake_screen"
             android:title="@string/button_wake_title"
             android:summary="@string/button_wake_summary"
             android:defaultValue="false" />
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="camera_sleep_on_release"
             android:title="@string/camera_sleep_on_release_title"
             android:summary="@string/camera_sleep_on_release_summary"
             android:defaultValue="false" />
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="camera_launch"
             android:title="@string/camera_launch_title"
             android:summary="@string/camera_launch_summary"
@@ -337,19 +328,19 @@
         android:key="volume_keys"
         android:title="@string/hardware_keys_volume_keys_title" >
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="volume_wake_screen"
             android:title="@string/button_wake_title"
             android:summary="@string/button_wake_summary"
             android:defaultValue="false" />
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="volume_answer_call"
             android:title="@string/volume_answer_call_title"
             android:summary="@string/volume_answer_call_summary"
             android:defaultValue="false" />
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="volbtn_music_controls"
             android:title="@string/volbtn_music_controls_title"
             android:summary="@string/volbtn_music_controls_summary"

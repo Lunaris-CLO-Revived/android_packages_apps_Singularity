@@ -18,7 +18,7 @@
         android:key="battery_lights"
         android:title="@string/battery_light_title">
 
-    <lineageos.preference.LineageSystemSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SystemSettingMainSwitchPreference
         android:key="battery_light_enabled"
         android:title="@string/battery_light_enable_title" />
 
@@ -26,12 +26,12 @@
         android:key="general_section"
         android:title="@string/notification_light_general_title">
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="battery_light_pulse"
             android:title="@string/battery_low_pulse_title"
             android:dependency="battery_light_enabled" />
 
-        <lineageos.preference.LineageSystemSettingSwitchPreference
+        <org.lunaris.settings.preferences.SystemSettingSwitchPreference
             android:key="battery_light_full_charge_disabled"
             android:title="@string/battery_light_full_charge_disabled_title"
             android:dependency="battery_light_enabled" />

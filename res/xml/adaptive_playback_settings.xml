@@ -9,7 +9,7 @@
         app:lottie_rawRes="@raw/lottie_adaptive_playback"
         settings:searchable="false" />
 
-    <lineageos.preference.SystemSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SystemSettingMainSwitchPreference
         android:key="adaptive_playback_enabled"
         android:title="@string/adaptive_playback_enabled"
         android:defaultValue="false" />

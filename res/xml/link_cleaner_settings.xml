@@ -15,7 +15,7 @@
         android:title="@string/link_cleaner_intro"
         settings:searchable="false" />
 
-    <lineageos.preference.SecureSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SecureSettingMainSwitchPreference
         android:key="link_cleaner_enabled"
         android:title="@string/link_cleaner_main_switch_title"
         android:defaultValue="true" />

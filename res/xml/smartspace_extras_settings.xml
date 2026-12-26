@@ -8,7 +8,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/lockscreen_smartspace_extras_title">
 
-    <lineageos.preference.SecureSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SecureSettingMainSwitchPreference
         android:key="lockscreen_smartspace_extras_enabled"
         android:title="@string/enable"
         android:defaultValue="false" />

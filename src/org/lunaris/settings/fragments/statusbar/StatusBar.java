@@ -59,8 +59,7 @@ import org.lunaris.settings.utils.SystemUtils;
 import org.lunaris.settings.utils.TelephonyUtils;
 import org.lunaris.settings.utils.StatusBarLogoImageUtils;
 
-import lineageos.preference.LineageSystemSettingListPreference;
-import lineageos.providers.LineageSettings;
+import org.lunaris.settings.preferences.SystemSettingListPreference;
 
 import com.android.internal.util.lunaris.VibrationUtils;
 
@@ -93,8 +92,8 @@ public class StatusBar extends SettingsPreferenceFragment implements
     private static final int LOGO_STYLE_CUSTOM = 33;
     private static final int LOGO_CUSTOM_IMAGE_REQUEST = 3001;
 
-    private LineageSystemSettingListPreference mStatusBarClock;
-    private LineageSystemSettingListPreference mQuickPulldown;
+    private SystemSettingListPreference mStatusBarClock;
+    private SystemSettingListPreference mQuickPulldown;
     private SystemSettingListPreference mLogoColor;
     private ColorPickerPreference mLogoColorPicker;
     private SwitchPreferenceCompat mStatusBarIconOrderLegacy;
@@ -117,7 +116,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
         final PreferenceScreen prefScreen = getPreferenceScreen();
 
         mStatusBarClock =
-                (LineageSystemSettingListPreference) findPreference(STATUS_BAR_CLOCK_STYLE);
+                (SystemSettingListPreference) findPreference(STATUS_BAR_CLOCK_STYLE);
 
         // Adjust status bar preferences for RTL
         if (getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
@@ -134,7 +133,7 @@ public class StatusBar extends SettingsPreferenceFragment implements
         }
 
         mQuickPulldown =
-                (LineageSystemSettingListPreference) findPreference(QUICK_PULLDOWN);
+                (SystemSettingListPreference) findPreference(QUICK_PULLDOWN);
         mQuickPulldown.setOnPreferenceChangeListener(this);
         updateQuickPulldownSummary(mQuickPulldown.getIntValue(0));
 

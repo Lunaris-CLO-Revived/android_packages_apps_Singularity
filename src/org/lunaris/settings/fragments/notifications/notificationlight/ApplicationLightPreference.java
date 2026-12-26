@@ -21,7 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceViewHolder;
 
-import org.lineageos.internal.notification.LightsCapabilities;
+import com.android.internal.lineage.notification.LightsCapabilities;
 import org.lunaris.settings.fragments.notifications.notificationlight.LightSettingsDialog.OnOffType;
 import org.lunaris.settings.preferences.CustomDialogPref;
 import com.android.settings.R;

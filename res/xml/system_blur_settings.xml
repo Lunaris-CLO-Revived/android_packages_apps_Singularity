@@ -10,7 +10,7 @@
         android:selectable="false"
         settings:searchable="false" />
 
-    <lineageos.preference.GlobalSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.GlobalSettingMainSwitchPreference
         android:key="ax_blur_rim_enabled"
         android:title="@string/glass_effect_enable_title"
         android:defaultValue="false" />

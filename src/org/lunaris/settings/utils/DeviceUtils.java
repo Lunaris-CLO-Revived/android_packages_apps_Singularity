@@ -34,7 +34,7 @@ import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.Surface;
 
-import static org.lineageos.internal.util.DeviceKeysConstants.*;
+import static com.android.internal.lineage.util.DeviceKeysConstants.*;
 
 public class DeviceUtils {
 
@@ -70,12 +70,12 @@ public class DeviceUtils {
 
     public static int getDeviceKeys(Context context) {
         return context.getResources().getInteger(
-                org.lineageos.platform.internal.R.integer.config_deviceHardwareKeys);
+                com.android.internal.R.integer.config_deviceHardwareKeys);
     }
 
     public static int getDeviceWakeKeys(Context context) {
         return context.getResources().getInteger(
-                org.lineageos.platform.internal.R.integer.config_deviceHardwareWakeKeys);
+                com.android.internal.R.integer.config_deviceHardwareWakeKeys);
     }
 
     /* returns whether the device has power key or not. */
@@ -156,7 +156,7 @@ public class DeviceUtils {
     /* returns whether the device supports button backlight adjusment or not. */
     public static boolean hasButtonBacklightSupport(Context context) {
         final boolean buttonBrightnessControlSupported = context.getResources().getInteger(
-                org.lineageos.platform.internal.R.integer
+                com.android.internal.R.integer
                         .config_deviceSupportsButtonBrightnessControl) != 0;
 
         // All hardware keys besides volume and camera can possibly have a backlight
@@ -167,7 +167,7 @@ public class DeviceUtils {
 
     /* returns whether the device supports keyboard backlight adjusment or not. */
     public static boolean hasKeyboardBacklightSupport(Context context) {
-        return context.getResources().getInteger(org.lineageos.platform.internal.R.integer
+        return context.getResources().getInteger(com.android.internal.R.integer
                 .config_deviceSupportsKeyboardBrightnessControl) != 0;
     }
 

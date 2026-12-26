@@ -20,7 +20,11 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.Resources;
 import android.os.Bundle;
+import android.os.ServiceManager;
 import android.os.UserHandle;
+
+import vendor.lineage.touch.IKeyDisabler;
+import vendor.lineage.touch.IKeySwapper;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -45,13 +49,11 @@ import org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference;
 import org.lunaris.settings.utils.DeviceUtils;
 import org.lunaris.settings.utils.TelephonyUtils;
 
-import static org.lineageos.internal.util.DeviceKeysConstants.*;
+import static com.android.internal.lineage.util.DeviceKeysConstants.*;
 
 import java.util.List;
 import java.util.Set;
 
-import lineageos.hardware.LineageHardwareManager;
-import lineageos.providers.LineageSettings;
 
 import com.android.internal.util.lunaris.VibrationUtils;
 
@@ -131,13 +133,9 @@ public class Buttons extends SettingsPreferenceFragment implements
     private SwitchPreferenceCompat mTorchLongPressPowerGesture;
     private LineageSystemSettingSeekBarPreference mTorchLongPressPowerTimeout;
 
-    private LineageHardwareManager mHardware;
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        mHardware = LineageHardwareManager.getInstance(getActivity());
 
         addPreferencesFromResource(R.xml.lunaris_settings_button);
 
@@ -187,31 +185,31 @@ public class Buttons extends SettingsPreferenceFragment implements
         mHomeAnswerCall = findPreference(KEY_HOME_ANSWER_CALL);
 
         Action defaultHomeLongPressAction = Action.fromIntSafe(res.getInteger(
-                org.lineageos.platform.internal.R.integer.config_longPressOnHomeBehavior));
+                com.android.internal.R.integer.config_longPressOnHomeBehavior));
         Action defaultHomeDoubleTapAction = Action.fromIntSafe(res.getInteger(
-                org.lineageos.platform.internal.R.integer.config_doubleTapOnHomeBehavior));
+                com.android.internal.R.integer.config_doubleTapOnHomeBehavior));
         Action defaultAppSwitchLongPressAction = Action.fromIntSafe(res.getInteger(
-                org.lineageos.platform.internal.R.integer.config_longPressOnAppSwitchBehavior));
+                com.android.internal.R.integer.config_longPressOnAppSwitchBehavior));
         Action defaultAssistLongPressAction = Action.VOICE_SEARCH;
         Action homeLongPressAction = Action.fromSettings(resolver,
-                LineageSettings.System.KEY_HOME_LONG_PRESS_ACTION,
+                Settings.System.KEY_HOME_LONG_PRESS_ACTION,
                 defaultHomeLongPressAction);
         Action defaultBackLongPressAction = Action.fromIntSafe(res.getInteger(
-                org.lineageos.platform.internal.R.integer.config_longPressOnBackBehavior));
+                com.android.internal.R.integer.config_longPressOnBackBehavior));
         Action homeDoubleTapAction = Action.fromSettings(resolver,
-                LineageSettings.System.KEY_HOME_DOUBLE_TAP_ACTION,
+                Settings.System.KEY_HOME_DOUBLE_TAP_ACTION,
                 defaultHomeDoubleTapAction);
         Action appSwitchLongPressAction = Action.fromSettings(resolver,
-                LineageSettings.System.KEY_APP_SWITCH_LONG_PRESS_ACTION,
+                Settings.System.KEY_APP_SWITCH_LONG_PRESS_ACTION,
                 defaultAppSwitchLongPressAction);
         Action appSwitchDoubleTapAction = Action.fromSettings(resolver,
-                LineageSettings.System.KEY_APP_SWITCH_DOUBLE_TAP_ACTION,
+                Settings.System.KEY_APP_SWITCH_DOUBLE_TAP_ACTION,
                 Action.LAST_APP);
         Action assistLongPressAction = Action.fromSettings(resolver,
-                LineageSettings.System.KEY_ASSIST_LONG_PRESS_ACTION,
+                Settings.System.KEY_ASSIST_LONG_PRESS_ACTION,
                 defaultAssistLongPressAction);
         Action backLongPressAction = Action.fromSettings(resolver,
-                LineageSettings.System.KEY_BACK_LONG_PRESS_ACTION,
+                Settings.System.KEY_BACK_LONG_PRESS_ACTION,
                 defaultBackLongPressAction);
 
         if (isKeyDisablerSupported(getActivity())) {
@@ -238,7 +236,9 @@ public class Buttons extends SettingsPreferenceFragment implements
                 powerCategory.removePreference(mPowerEndCall);
                 mPowerEndCall = null;
             }
-            if (!DeviceUtils.deviceSupportsFlashLight(getActivity())) {
+            if (!DeviceUtils.deviceSupportsFlashLight(getActivity())
+                    || !res.getBoolean(
+                            com.android.internal.R.bool.config_supportLongPressPowerWhenNonInteractive)) {
                 powerCategory.removePreference(mTorchLongPressPowerGesture);
                 powerCategory.removePreference(mTorchLongPressPowerTimeout);
             }
@@ -281,11 +281,11 @@ public class Buttons extends SettingsPreferenceFragment implements
             }
 
             Action pressAction = Action.fromSettings(resolver,
-                    LineageSettings.System.KEY_MENU_ACTION, Action.MENU);
+                    Settings.System.KEY_MENU_ACTION, Action.MENU);
             mMenuPressAction = initList(KEY_MENU_PRESS, pressAction);
 
             Action longPressAction = Action.fromSettings(resolver,
-                        LineageSettings.System.KEY_MENU_LONG_PRESS_ACTION,
+                        Settings.System.KEY_MENU_LONG_PRESS_ACTION,
                         hasAssistKey ? Action.NOTHING : Action.APP_SWITCH);
             mMenuLongPressAction = initList(KEY_MENU_LONG_PRESS, longPressAction);
         }
@@ -299,7 +299,7 @@ public class Buttons extends SettingsPreferenceFragment implements
             }
 
             Action pressAction = Action.fromSettings(resolver,
-                    LineageSettings.System.KEY_ASSIST_ACTION, Action.SEARCH);
+                    Settings.System.KEY_ASSIST_ACTION, Action.SEARCH);
             mAssistPressAction = initList(KEY_ASSIST_PRESS, pressAction);
 
             mAssistLongPressAction = initList(KEY_ASSIST_LONG_PRESS, assistLongPressAction);
@@ -314,7 +314,7 @@ public class Buttons extends SettingsPreferenceFragment implements
             }
 
             Action pressAction = Action.fromSettings(resolver,
-                    LineageSettings.System.KEY_APP_SWITCH_ACTION, Action.APP_SWITCH);
+                    Settings.System.KEY_APP_SWITCH_ACTION, Action.APP_SWITCH);
             mAppSwitchPressAction = initList(KEY_APP_SWITCH_PRESS, pressAction);
 
             mAppSwitchLongPressAction = initList(KEY_APP_SWITCH_LONG_PRESS, appSwitchLongPressAction);
@@ -332,7 +332,7 @@ public class Buttons extends SettingsPreferenceFragment implements
                 prefScreen.removePreference(mCameraWakeScreen);
             }
             // Only show 'Camera sleep on release' if the device has a focus key
-            if (res.getBoolean(org.lineageos.platform.internal.R.bool.config_singleStageCameraKey)) {
+            if (res.getBoolean(com.android.internal.R.bool.config_singleStageCameraKey)) {
                 prefScreen.removePreference(mCameraSleepOnRelease);
             }
         }
@@ -354,8 +354,8 @@ public class Buttons extends SettingsPreferenceFragment implements
             mVolumeKeyCursorControl = initList(KEY_VOLUME_KEY_CURSOR_CONTROL,
                     cursorControlAction);
 
-            int swapVolumeKeys = LineageSettings.System.getInt(getContentResolver(),
-                    LineageSettings.System.SWAP_VOLUME_KEYS_ON_ROTATION, 0);
+            int swapVolumeKeys = Settings.System.getInt(getContentResolver(),
+                    Settings.System.SWAP_VOLUME_KEYS_ON_ROTATION, 0);
             mSwapVolumeButtons = prefScreen.findPreference(KEY_SWAP_VOLUME_BUTTONS);
             if (mSwapVolumeButtons != null) {
                 mSwapVolumeButtons.setChecked(swapVolumeKeys > 0);
@@ -380,7 +380,7 @@ public class Buttons extends SettingsPreferenceFragment implements
 
         if (mCameraWakeScreen != null) {
             if (mCameraSleepOnRelease != null && !res.getBoolean(
-                    org.lineageos.platform.internal.R.bool.config_singleStageCameraKey)) {
+                    com.android.internal.R.bool.config_singleStageCameraKey)) {
                 mCameraSleepOnRelease.setDependency(KEY_CAMERA_WAKE_SCREEN);
             }
         }
@@ -421,11 +421,11 @@ public class Buttons extends SettingsPreferenceFragment implements
 
         // Home button answers calls.
         if (mHomeAnswerCall != null) {
-            final int incallHomeBehavior = LineageSettings.Secure.getInt(getContentResolver(),
-                    LineageSettings.Secure.RING_HOME_BUTTON_BEHAVIOR,
-                    LineageSettings.Secure.RING_HOME_BUTTON_BEHAVIOR_DEFAULT);
+            final int incallHomeBehavior = Settings.Secure.getInt(getContentResolver(),
+                    Settings.Secure.RING_HOME_BUTTON_BEHAVIOR,
+                    Settings.Secure.RING_HOME_BUTTON_BEHAVIOR_DEFAULT);
             final boolean homeButtonAnswersCall =
-                (incallHomeBehavior == LineageSettings.Secure.RING_HOME_BUTTON_BEHAVIOR_ANSWER);
+                (incallHomeBehavior == Settings.Secure.RING_HOME_BUTTON_BEHAVIOR_ANSWER);
             mHomeAnswerCall.setChecked(homeButtonAnswersCall);
         }
     }
@@ -447,7 +447,7 @@ public class Buttons extends SettingsPreferenceFragment implements
         String value = (String) newValue;
         int index = pref.findIndexOfValue(value);
         pref.setSummary(pref.getEntries()[index]);
-        LineageSettings.System.putInt(getContentResolver(), setting, Integer.valueOf(value));
+        Settings.System.putInt(getContentResolver(), setting, Integer.valueOf(value));
     }
 
     private void handleSystemListChange(ListPreference pref, Object newValue, String setting) {
@@ -470,43 +470,43 @@ public class Buttons extends SettingsPreferenceFragment implements
             return true;
         } else if (preference == mHomeLongPressAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_HOME_LONG_PRESS_ACTION);
+                    Settings.System.KEY_HOME_LONG_PRESS_ACTION);
             return true;
         } else if (preference == mHomeDoubleTapAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_HOME_DOUBLE_TAP_ACTION);
+                    Settings.System.KEY_HOME_DOUBLE_TAP_ACTION);
             return true;
         } else if (preference == mBackLongPressAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_BACK_LONG_PRESS_ACTION);
+                    Settings.System.KEY_BACK_LONG_PRESS_ACTION);
             return true;
         } else if (preference == mMenuPressAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_MENU_ACTION);
+                    Settings.System.KEY_MENU_ACTION);
             return true;
         } else if (preference == mMenuLongPressAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_MENU_LONG_PRESS_ACTION);
+                    Settings.System.KEY_MENU_LONG_PRESS_ACTION);
             return true;
         } else if (preference == mAssistPressAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_ASSIST_ACTION);
+                    Settings.System.KEY_ASSIST_ACTION);
             return true;
         } else if (preference == mAssistLongPressAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_ASSIST_LONG_PRESS_ACTION);
+                    Settings.System.KEY_ASSIST_LONG_PRESS_ACTION);
             return true;
         } else if (preference == mAppSwitchPressAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_APP_SWITCH_ACTION);
+                    Settings.System.KEY_APP_SWITCH_ACTION);
             return true;
         } else if (preference == mAppSwitchLongPressAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_APP_SWITCH_LONG_PRESS_ACTION);
+                    Settings.System.KEY_APP_SWITCH_LONG_PRESS_ACTION);
             return true;
         } else if (preference == mAppSwitchDoubleTapAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_APP_SWITCH_DOUBLE_TAP_ACTION);
+                    Settings.System.KEY_APP_SWITCH_DOUBLE_TAP_ACTION);
             return true;
         } else if (preference == mVolumeKeyCursorControl) {
             handleSystemListChange((ListPreference) preference, newValue,
@@ -517,13 +517,19 @@ public class Buttons extends SettingsPreferenceFragment implements
     }
 
     private static boolean isKeyDisablerSupported(Context context) {
-        final LineageHardwareManager hardware = LineageHardwareManager.getInstance(context);
-        return hardware.isSupported(LineageHardwareManager.FEATURE_KEY_DISABLE);
+        try {
+            return ServiceManager.isDeclared(IKeyDisabler.DESCRIPTOR + "/default");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static boolean isKeySwapperSupported(Context context) {
-        final LineageHardwareManager hardware = LineageHardwareManager.getInstance(context);
-        return hardware.isSupported(LineageHardwareManager.FEATURE_KEY_SWAP);
+        try {
+            return ServiceManager.isDeclared(IKeySwapper.DESCRIPTOR + "/default");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
@@ -544,8 +550,8 @@ public class Buttons extends SettingsPreferenceFragment implements
                 /* Disable the re-orient functionality */
                 value = 0;
             }
-            LineageSettings.System.putInt(getActivity().getContentResolver(),
-                    LineageSettings.System.SWAP_VOLUME_KEYS_ON_ROTATION, value);
+            Settings.System.putInt(getActivity().getContentResolver(),
+                    Settings.System.SWAP_VOLUME_KEYS_ON_ROTATION, value);
         } else if (preference == mPowerEndCall) {
             handleTogglePowerButtonEndsCallPreferenceClick();
             return true;
@@ -568,10 +574,10 @@ public class Buttons extends SettingsPreferenceFragment implements
     }
 
     private void handleToggleHomeButtonAnswersCallPreferenceClick() {
-        LineageSettings.Secure.putInt(getContentResolver(),
-                LineageSettings.Secure.RING_HOME_BUTTON_BEHAVIOR, (mHomeAnswerCall.isChecked()
-                        ? LineageSettings.Secure.RING_HOME_BUTTON_BEHAVIOR_ANSWER
-                        : LineageSettings.Secure.RING_HOME_BUTTON_BEHAVIOR_DO_NOTHING));
+        Settings.Secure.putInt(getContentResolver(),
+                Settings.Secure.RING_HOME_BUTTON_BEHAVIOR, (mHomeAnswerCall.isChecked()
+                        ? Settings.Secure.RING_HOME_BUTTON_BEHAVIOR_ANSWER
+                        : Settings.Secure.RING_HOME_BUTTON_BEHAVIOR_DO_NOTHING));
     }
 
     @Override
@@ -588,8 +594,6 @@ public class Buttons extends SettingsPreferenceFragment implements
                 @Override
                 public List<String> getNonIndexableKeys(Context context) {
                     List<String> keys = super.getNonIndexableKeys(context);
-
-                    LineageHardwareManager mLineageHardware = LineageHardwareManager.getInstance(context);
 
                     final boolean hasHomeKey = DeviceUtils.hasHomeKey(context);
                     final boolean hasBackKey = DeviceUtils.hasBackKey(context);

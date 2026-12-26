@@ -15,7 +15,7 @@
         app:allowDividerBelow="false"
         settings:searchable="false" />
 
-    <lineageos.preference.SystemSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SystemSettingMainSwitchPreference
         android:key="edge_light_enabled"
         android:title="@string/enable" />
 

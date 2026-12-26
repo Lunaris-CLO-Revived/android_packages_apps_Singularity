@@ -2,7 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/play_store_detach_title">
 
-    <lineageos.preference.GlobalSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.GlobalSettingMainSwitchPreference
         android:key="play_store_detach_enabled"
         android:title="@string/play_store_detach_enable"
         android:defaultValue="false" />

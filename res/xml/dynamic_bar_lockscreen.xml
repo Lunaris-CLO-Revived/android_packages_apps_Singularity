@@ -18,7 +18,7 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/dynamic_bar_lockscreen_title">
 
-    <lineageos.preference.SecureSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.SecureSettingMainSwitchPreference
         android:key="ax_dynamic_bar_lockscreen_enabled"
         android:title="@string/dynamic_bar_keyguard_enable"
         android:defaultValue="false" />

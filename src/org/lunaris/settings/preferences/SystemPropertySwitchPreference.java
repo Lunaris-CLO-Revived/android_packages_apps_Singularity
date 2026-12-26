@@ -11,7 +11,6 @@ import android.util.AttributeSet;
 
 import com.android.settingslib.development.SystemPropPoker;
 
-import lineageos.preference.SelfRemovingSwitchPreference;
 
 public class SystemPropertySwitchPreference extends SelfRemovingSwitchPreference {
 
@@ -27,18 +26,15 @@ public class SystemPropertySwitchPreference extends SelfRemovingSwitchPreference
         super(context);
     }
 
-    @Override
     protected boolean isPersisted() {
         return !SystemProperties.get(getKey(), "").isEmpty();
     }
 
-    @Override
     protected void putBoolean(String key, boolean value) {
         SystemProperties.set(key, Boolean.toString(value));
         SystemPropPoker.getInstance().poke();
     }
 
-    @Override
     protected boolean getBoolean(String key, boolean defaultValue) {
         return SystemProperties.getBoolean(key, defaultValue);
     }

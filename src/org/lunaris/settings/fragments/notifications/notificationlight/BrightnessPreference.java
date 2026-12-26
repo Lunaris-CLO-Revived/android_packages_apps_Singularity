@@ -23,7 +23,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceViewHolder;
 
-import org.lineageos.internal.notification.LineageNotification;
+import com.android.internal.lineage.notification.LineageNotification;
 import org.lunaris.settings.preferences.CustomDialogPref;
 import com.android.settings.R;
 

@@ -10,7 +10,7 @@ import android.content.Context;
 import android.os.UserHandle;
 import android.util.AttributeSet;
 
-import lineageos.providers.LineageSettings;
+import android.provider.Settings;
 
 public class NotificationBrightnessZenPreference extends BrightnessPreference {
     private static final String TAG = "NotificationBrightnessZenPreference";
@@ -24,15 +24,15 @@ public class NotificationBrightnessZenPreference extends BrightnessPreference {
 
     @Override
     protected int getBrightnessSetting() {
-        return LineageSettings.System.getIntForUser(mResolver,
-                LineageSettings.System.NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL_ZEN,
+        return Settings.System.getIntForUser(mResolver,
+                Settings.System.NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL_ZEN,
                 LIGHT_BRIGHTNESS_MAXIMUM, UserHandle.USER_CURRENT);
     }
 
     @Override
     protected void setBrightnessSetting(int brightness) {
-        LineageSettings.System.putIntForUser(mResolver,
-                LineageSettings.System.NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL_ZEN,
+        Settings.System.putIntForUser(mResolver,
+                Settings.System.NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL_ZEN,
                 brightness, UserHandle.USER_CURRENT);
     }
 }

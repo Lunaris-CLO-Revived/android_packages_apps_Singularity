@@ -36,9 +36,9 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
-import org.lineageos.internal.notification.LedValues;
-import org.lineageos.internal.notification.LightsCapabilities;
-import org.lineageos.internal.notification.LineageNotification;
+import com.android.internal.lineage.notification.LedValues;
+import com.android.internal.lineage.notification.LightsCapabilities;
+import com.android.internal.lineage.notification.LineageNotification;
 
 import com.android.settings.R;
 

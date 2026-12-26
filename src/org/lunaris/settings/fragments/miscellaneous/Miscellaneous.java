@@ -36,11 +36,11 @@ import org.lunaris.settings.fragments.miscellaneous.SensorBlock;
 import org.lunaris.settings.preferences.GlobalSettingPrimarySwitchPreference;
 import org.lunaris.settings.preferences.SecureSettingPrimarySwitchPreference;
 
-import lineageos.providers.LineageSettings;
+import android.provider.Settings;
 
 import com.android.internal.util.lunaris.VibrationUtils;
 
-import static org.lineageos.internal.util.DeviceKeysConstants.*;
+import static com.android.internal.lineage.util.DeviceKeysConstants.*;
 
 @SearchIndexable
 public class Miscellaneous extends SettingsPreferenceFragment implements
@@ -65,7 +65,7 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
         addPreferencesFromResource(R.xml.lunaris_settings_miscellaneous);
 
         Action threeFingersSwipeAction = Action.fromSettings(getContentResolver(),
-                LineageSettings.System.KEY_THREE_FINGERS_SWIPE_ACTION,
+                Settings.System.KEY_THREE_FINGERS_SWIPE_ACTION,
                 Action.NOTHING);
         mThreeFingersSwipeAction = initList(KEY_THREE_FINGERS_SWIPE, threeFingersSwipeAction);
     }
@@ -109,14 +109,14 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
         String value = (String) newValue;
         int index = pref.findIndexOfValue(value);
         pref.setSummary(pref.getEntries()[index]);
-        LineageSettings.System.putIntForUser(getContentResolver(), setting, Integer.valueOf(value), UserHandle.USER_CURRENT);
+        Settings.System.putIntForUser(getContentResolver(), setting, Integer.valueOf(value), UserHandle.USER_CURRENT);
     }
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         if (preference == mThreeFingersSwipeAction) {
             handleListChange((ListPreference) preference, newValue,
-                    LineageSettings.System.KEY_THREE_FINGERS_SWIPE_ACTION);
+                    Settings.System.KEY_THREE_FINGERS_SWIPE_ACTION);
             return true;
         }
         return false;

@@ -30,7 +30,7 @@ import androidx.preference.SwitchPreferenceCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 
-import org.lineageos.internal.util.PowerMenuConstants;
+import com.android.internal.lineage.util.PowerMenuConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,10 +44,9 @@ import com.android.settings.R;
 
 import org.lunaris.settings.utils.TelephonyUtils;
 
-import lineageos.app.LineageGlobalActions;
-import lineageos.providers.LineageSettings;
+import com.android.internal.lineage.app.LineageGlobalActions;
 
-import static org.lineageos.internal.util.PowerMenuConstants.*;
+import static com.android.internal.lineage.util.PowerMenuConstants.*;
 
 public class PowerMenuActions extends SettingsPreferenceFragment {
     final static String TAG = "PowerMenuActions";

@@ -20,7 +20,7 @@
     android:title="@string/sensor_block_title">
 
     <!-- Master switch -->
-    <lineageos.preference.GlobalSettingMainSwitchPreference
+    <org.lunaris.settings.preferences.GlobalSettingMainSwitchPreference
         android:key="sensor_block"
         android:title="@string/enable" />
 

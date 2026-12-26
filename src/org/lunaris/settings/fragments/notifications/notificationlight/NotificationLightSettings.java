@@ -35,7 +35,7 @@ import com.android.internal.logging.nano.MetricsProto;
 import org.lunaris.settings.preferences.PackageListAdapter;
 import org.lunaris.settings.preferences.PackageListAdapter.PackageItem;
 
-import org.lineageos.internal.notification.LightsCapabilities;
+import com.android.internal.lineage.notification.LightsCapabilities;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,10 +43,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
-import lineageos.preference.LineageSystemSettingSwitchPreference;
-import lineageos.preference.SystemSettingMainSwitchPreference;
-import lineageos.providers.LineageSettings;
-import lineageos.util.ColorUtils;
+import org.lunaris.settings.preferences.SystemSettingSwitchPreference;
+import org.lunaris.settings.preferences.SystemSettingMainSwitchPreference;
 
 @SearchIndexable
 public class NotificationLightSettings extends SettingsPreferenceFragment implements
@@ -57,15 +55,15 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
     private static final String NOTIFICATION_LIGHT_PULSE =
             Settings.System.NOTIFICATION_LIGHT_PULSE;
     private static final String NOTIFICATION_LIGHT_COLOR_AUTO =
-            LineageSettings.System.NOTIFICATION_LIGHT_COLOR_AUTO;
+            Settings.System.NOTIFICATION_LIGHT_COLOR_AUTO;
     private static final String NOTIFICATION_LIGHT_SCREEN_ON =
-            LineageSettings.System.NOTIFICATION_LIGHT_SCREEN_ON;
+            Settings.System.NOTIFICATION_LIGHT_SCREEN_ON;
     private static final String NOTIFICATION_LIGHT_PULSE_CUSTOM_ENABLE =
-            LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CUSTOM_ENABLE;
+            Settings.System.NOTIFICATION_LIGHT_PULSE_CUSTOM_ENABLE;
     private static final String NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL =
-            LineageSettings.System.NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL;
+            Settings.System.NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL;
     private static final String NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL_ZEN =
-            LineageSettings.System.NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL_ZEN;
+            Settings.System.NOTIFICATION_LIGHT_BRIGHTNESS_LEVEL_ZEN;
 
     private static final String ADVANCED_SECTION = "advanced_section";
     private static final String APPLICATION_SECTION = "applications_list";
@@ -85,9 +83,9 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
     private PackageManager mPackageManager;
     private PreferenceGroup mApplicationPrefList;
     private SystemSettingMainSwitchPreference mEnabledPref;
-    private LineageSystemSettingSwitchPreference mCustomEnabledPref;
-    private LineageSystemSettingSwitchPreference mScreenOnLightsPref;
-    private LineageSystemSettingSwitchPreference mAutoGenerateColors;
+    private SystemSettingSwitchPreference mCustomEnabledPref;
+    private SystemSettingSwitchPreference mScreenOnLightsPref;
+    private SystemSettingSwitchPreference mAutoGenerateColors;
     private ApplicationLightPreference mDefaultPref;
     private ApplicationLightPreference mCallPref;
     private ApplicationLightPreference mVoicemailPref;
@@ -192,7 +190,7 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
             mGeneralPrefs.removePreference(mAutoGenerateColors);
         } else {
             mAutoGenerateColors.setOnPreferenceChangeListener(this);
-            //watch(LineageSettings.System.getUriFor(NOTIFICATION_LIGHT_COLOR_AUTO));
+            //watch(Settings.System.getUriFor(NOTIFICATION_LIGHT_COLOR_AUTO));
         }
 
         //watch(Settings.System.getUriFor(NOTIFICATION_LIGHT_PULSE));
@@ -208,34 +206,34 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
 
     private void refreshDefault() {
         ContentResolver resolver = requireActivity().getContentResolver();
-        int color = LineageSettings.System.getIntForUser(resolver,
-                LineageSettings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
-        int timeOn = LineageSettings.System.getIntForUser(resolver,
-                LineageSettings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_LED_ON, mDefaultLedOn, UserHandle.USER_CURRENT);
-        int timeOff = LineageSettings.System.getIntForUser(resolver,
-                LineageSettings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_LED_OFF, mDefaultLedOff, UserHandle.USER_CURRENT);
+        int color = Settings.System.getIntForUser(resolver,
+                Settings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
+        int timeOn = Settings.System.getIntForUser(resolver,
+                Settings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_LED_ON, mDefaultLedOn, UserHandle.USER_CURRENT);
+        int timeOff = Settings.System.getIntForUser(resolver,
+                Settings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_LED_OFF, mDefaultLedOff, UserHandle.USER_CURRENT);
 
         mDefaultPref.setAllValues(color, timeOn, timeOff);
 
         // Get Missed call and Voicemail values
         if (mCallPref != null) {
-            int callColor = LineageSettings.System.getIntForUser(resolver,
-                    LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CALL_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
-            int callTimeOn = LineageSettings.System.getIntForUser(resolver,
-                    LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CALL_LED_ON, mDefaultLedOn, UserHandle.USER_CURRENT);
-            int callTimeOff = LineageSettings.System.getIntForUser(resolver,
-                    LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CALL_LED_OFF, mDefaultLedOff, UserHandle.USER_CURRENT);
+            int callColor = Settings.System.getIntForUser(resolver,
+                    Settings.System.NOTIFICATION_LIGHT_PULSE_CALL_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
+            int callTimeOn = Settings.System.getIntForUser(resolver,
+                    Settings.System.NOTIFICATION_LIGHT_PULSE_CALL_LED_ON, mDefaultLedOn, UserHandle.USER_CURRENT);
+            int callTimeOff = Settings.System.getIntForUser(resolver,
+                    Settings.System.NOTIFICATION_LIGHT_PULSE_CALL_LED_OFF, mDefaultLedOff, UserHandle.USER_CURRENT);
 
             mCallPref.setAllValues(callColor, callTimeOn, callTimeOff);
         }
 
         if (mVoicemailPref != null) {
-            int vmailColor = LineageSettings.System.getIntForUser(resolver,
-                    LineageSettings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
-            int vmailTimeOn = LineageSettings.System.getIntForUser(resolver,
-                    LineageSettings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_LED_ON, mDefaultLedOn, UserHandle.USER_CURRENT);
-            int vmailTimeOff = LineageSettings.System.getIntForUser(resolver,
-                    LineageSettings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_LED_OFF, mDefaultLedOff, UserHandle.USER_CURRENT);
+            int vmailColor = Settings.System.getIntForUser(resolver,
+                    Settings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
+            int vmailTimeOn = Settings.System.getIntForUser(resolver,
+                    Settings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_LED_ON, mDefaultLedOn, UserHandle.USER_CURRENT);
+            int vmailTimeOff = Settings.System.getIntForUser(resolver,
+                    Settings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_LED_OFF, mDefaultLedOff, UserHandle.USER_CURRENT);
 
             mVoicemailPref.setAllValues(vmailColor, vmailTimeOn, vmailTimeOff);
         }
@@ -306,13 +304,13 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
     }
 
     private int getInitialColorForPackage(String packageName) {
-        boolean autoColor = LineageSettings.System.getInt(getActivity().getContentResolver(),
+        boolean autoColor = Settings.System.getInt(getActivity().getContentResolver(),
                 NOTIFICATION_LIGHT_COLOR_AUTO, mMultiColorLed ? 1 : 0) == 1;
         int color = mDefaultColor;
         if (autoColor) {
             try {
                 Drawable icon = mPackageManager.getApplicationIcon(packageName);
-                color = ColorUtils.generateAlertColorFromDrawable(icon);
+                color = mDefaultColor;
             } catch (NameNotFoundException e) {
                 // shouldn't happen, but just return default
             }
@@ -339,9 +337,9 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
     }
 
     private boolean parsePackageList() {
-        final String baseString = LineageSettings.System.getString(
+        final String baseString = Settings.System.getString(
                 getActivity().getContentResolver(),
-                LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CUSTOM_VALUES);
+                Settings.System.NOTIFICATION_LIGHT_PULSE_CUSTOM_VALUES);
 
         if (TextUtils.equals(mPackageList, baseString)) {
             return false;
@@ -377,8 +375,8 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
         if (preferencesUpdated) {
             mPackageList = value;
         }
-        LineageSettings.System.putString(getActivity().getContentResolver(),
-                LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CUSTOM_VALUES, value);
+        Settings.System.putString(getActivity().getContentResolver(),
+                Settings.System.NOTIFICATION_LIGHT_PULSE_CUSTOM_VALUES, value);
     }
 
     /**
@@ -392,30 +390,30 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
 
         switch (packageName) {
             case DEFAULT_PREF:
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_COLOR, color, UserHandle.USER_CURRENT);
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_LED_ON, timeOn, UserHandle.USER_CURRENT);
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_LED_OFF, timeOff, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_COLOR, color, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_LED_ON, timeOn, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_LED_OFF, timeOff, UserHandle.USER_CURRENT);
                 refreshDefault();
                 return;
             case MISSED_CALL_PREF:
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CALL_COLOR, color, UserHandle.USER_CURRENT);
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CALL_LED_ON, timeOn, UserHandle.USER_CURRENT);
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CALL_LED_OFF, timeOff, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_CALL_COLOR, color, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_CALL_LED_ON, timeOn, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_CALL_LED_OFF, timeOff, UserHandle.USER_CURRENT);
                 refreshDefault();
                 return;
             case VOICEMAIL_PREF:
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_COLOR, color, UserHandle.USER_CURRENT);
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_LED_ON, timeOn, UserHandle.USER_CURRENT);
-                LineageSettings.System.putIntForUser(resolver,
-                        LineageSettings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_LED_OFF, timeOff, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_COLOR, color, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_LED_ON, timeOn, UserHandle.USER_CURRENT);
+                Settings.System.putIntForUser(resolver,
+                        Settings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_LED_OFF, timeOff, UserHandle.USER_CURRENT);
                 refreshDefault();
                 return;
         }
@@ -434,12 +432,12 @@ public class NotificationLightSettings extends SettingsPreferenceFragment implem
         ContentResolver resolver = getActivity().getContentResolver();
 
         // Reset to the framework default colors
-        LineageSettings.System.putIntForUser(resolver,
-                LineageSettings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
-        LineageSettings.System.putIntForUser(resolver,
-                LineageSettings.System.NOTIFICATION_LIGHT_PULSE_CALL_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
-        LineageSettings.System.putIntForUser(resolver,
-                LineageSettings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
+        Settings.System.putIntForUser(resolver,
+                Settings.System.NOTIFICATION_LIGHT_PULSE_DEFAULT_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
+        Settings.System.putIntForUser(resolver,
+                Settings.System.NOTIFICATION_LIGHT_PULSE_CALL_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
+        Settings.System.putIntForUser(resolver,
+                Settings.System.NOTIFICATION_LIGHT_PULSE_VMAIL_COLOR, mDefaultColor, UserHandle.USER_CURRENT);
 
         refreshDefault();
     }

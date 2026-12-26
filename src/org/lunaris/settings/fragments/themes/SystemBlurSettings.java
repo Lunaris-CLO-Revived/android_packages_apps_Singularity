@@ -36,7 +36,7 @@ import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.widget.LayoutPreference;
 import com.android.settingslib.widget.SelectorWithWidgetPreference;
 
-import lineageos.preference.GlobalSettingMainSwitchPreference;
+import org.lunaris.settings.preferences.GlobalSettingMainSwitchPreference;
 
 import org.lunaris.settings.utils.PinnedPreview;
 

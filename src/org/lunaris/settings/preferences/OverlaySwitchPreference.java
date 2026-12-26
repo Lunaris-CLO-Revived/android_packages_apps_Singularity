@@ -34,7 +34,6 @@ import android.util.Log;
 import java.lang.SecurityException;
 import java.util.List;
 
-import lineageos.preference.SelfRemovingSwitchPreference;
 
 public class OverlaySwitchPreference extends SelfRemovingSwitchPreference {
 
@@ -65,12 +64,10 @@ public class OverlaySwitchPreference extends SelfRemovingSwitchPreference {
         this(context, null);
     }
 
-    @Override
     protected boolean isPersisted() {
         return true;
     }
 
-    @Override
     protected boolean getBoolean(String key, boolean defaultValue) {
         if (mOverlayManager == null) return false;
         OverlayInfo info = null;
@@ -79,7 +76,6 @@ public class OverlaySwitchPreference extends SelfRemovingSwitchPreference {
         return false;
     }
 
-    @Override
     protected void putBoolean(String key, boolean value) {
         if (mOverlayManager == null) return;
         OverlayManagerTransaction.Builder transaction = new OverlayManagerTransaction.Builder();

@@ -41,7 +41,7 @@ import com.android.settings.R;
 import org.lunaris.settings.preferences.CustomDialogPref;
 import org.lunaris.settings.utils.DeviceUtils;
 
-import lineageos.providers.LineageSettings;
+import android.provider.Settings;
 
 public class ButtonBacklightBrightness extends CustomDialogPref<AlertDialog> implements
         SeekBar.OnSeekBarChangeListener {
@@ -72,24 +72,24 @@ public class ButtonBacklightBrightness extends CustomDialogPref<AlertDialog> imp
 
         if (DeviceUtils.hasKeyboardBacklightSupport(context)) {
             final boolean isSingleValue = KEYBOARD_BRIGHTNESS_TOGGLE_MODE_ONLY ==
-                    context.getResources().getInteger(org.lineageos.platform.internal.R.integer
+                    context.getResources().getInteger(com.android.internal.R.integer
                             .config_deviceSupportsKeyboardBrightnessControl);
             mKeyboardBrightness = new BrightnessControl(
-                    LineageSettings.Secure.KEYBOARD_BRIGHTNESS, isSingleValue);
+                    Settings.Secure.KEYBOARD_BRIGHTNESS, isSingleValue);
             mActiveControl = mKeyboardBrightness;
         }
         if (DeviceUtils.hasButtonBacklightSupport(context)) {
             final boolean isSingleValue = BUTTON_BRIGHTNESS_TOGGLE_MODE_ONLY ==
-                    context.getResources().getInteger(org.lineageos.platform.internal.R.integer
+                    context.getResources().getInteger(com.android.internal.R.integer
                             .config_deviceSupportsButtonBrightnessControl);
 
             float defaultBrightness = context.getResources().getFloat(
-                    org.lineageos.platform.internal.R.dimen
+                    com.android.internal.R.dimen
                             .config_buttonBrightnessSettingDefaultFloat);
 
             mButtonBrightness = new ButtonBrightnessControl(
-                    LineageSettings.Secure.BUTTON_BRIGHTNESS,
-                    LineageSettings.System.BUTTON_BACKLIGHT_ONLY_WHEN_PRESSED,
+                    Settings.Secure.BUTTON_BRIGHTNESS,
+                    Settings.System.BUTTON_BACKLIGHT_ONLY_WHEN_PRESSED,
                     isSingleValue, defaultBrightness);
             mActiveControl = mButtonBrightness;
         }
@@ -270,13 +270,13 @@ public class ButtonBacklightBrightness extends CustomDialogPref<AlertDialog> imp
     }
 
     private int getTimeout() {
-        return LineageSettings.Secure.getInt(mResolver,
-                LineageSettings.Secure.BUTTON_BACKLIGHT_TIMEOUT, DEFAULT_BUTTON_TIMEOUT * 1000) / 1000;
+        return Settings.Secure.getInt(mResolver,
+                Settings.Secure.BUTTON_BACKLIGHT_TIMEOUT, DEFAULT_BUTTON_TIMEOUT * 1000) / 1000;
     }
 
     private void applyTimeout(int timeout) {
-        LineageSettings.Secure.putInt(mResolver,
-                LineageSettings.Secure.BUTTON_BACKLIGHT_TIMEOUT, timeout * 1000);
+        Settings.Secure.putInt(mResolver,
+                Settings.Secure.BUTTON_BACKLIGHT_TIMEOUT, timeout * 1000);
     }
 
     private void updateBrightnessPreview() {
@@ -408,11 +408,11 @@ public class ButtonBacklightBrightness extends CustomDialogPref<AlertDialog> imp
             } else if (mSeekBar != null && !persisted) {
                 return mSeekBar.getProgress() / 100.0f;
             }
-            return LineageSettings.Secure.getFloat(mResolver, mSetting, mDefaultBrightness);
+            return Settings.Secure.getFloat(mResolver, mSetting, mDefaultBrightness);
         }
 
         public void applyBrightness() {
-            LineageSettings.Secure.putFloat(mResolver, mSetting, getBrightness(false));
+            Settings.Secure.putFloat(mResolver, mSetting, getBrightness(false));
         }
 
         /* Behaviors when it's a seekbar */
@@ -463,10 +463,10 @@ public class ButtonBacklightBrightness extends CustomDialogPref<AlertDialog> imp
     public static void reset(Context mContext) {
         ContentResolver resolver = mContext.getContentResolver();
         float defaultBrightness = mContext.getResources().getFloat(
-                org.lineageos.platform.internal.R.dimen.config_buttonBrightnessSettingDefaultFloat);
+                com.android.internal.R.dimen.config_buttonBrightnessSettingDefaultFloat);
 
-        LineageSettings.Secure.putFloatForUser(resolver,
-                LineageSettings.Secure.BUTTON_BRIGHTNESS, defaultBrightness, UserHandle.USER_CURRENT);
+        Settings.Secure.putFloatForUser(resolver,
+                Settings.Secure.BUTTON_BRIGHTNESS, defaultBrightness, UserHandle.USER_CURRENT);
     }
 
     private class ButtonBrightnessControl extends BrightnessControl {
@@ -496,11 +496,11 @@ public class ButtonBacklightBrightness extends CustomDialogPref<AlertDialog> imp
         }
 
         public boolean isOnlyWhenPressedEnabled() {
-            return LineageSettings.System.getInt(mResolver, mOnlyWhenPressedSetting, 0) == 1;
+            return Settings.System.getInt(mResolver, mOnlyWhenPressedSetting, 0) == 1;
         }
 
         public void setOnlyWhenPressedEnabled(boolean enabled) {
-            LineageSettings.System.putInt(mResolver, mOnlyWhenPressedSetting, enabled ? 1 : 0);
+            Settings.System.putInt(mResolver, mOnlyWhenPressedSetting, enabled ? 1 : 0);
         }
     }
 }
