@@ -24,7 +24,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.preference.Preference;
+import androidx.annotation.StringRes;
+import androidx.preference.PreferenceCategory;
 
 import com.android.internal.graphics.drawable.AxBlurCustomization;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
@@ -33,9 +34,10 @@ import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.widget.LayoutPreference;
+import com.android.settingslib.widget.SelectorWithWidgetPreference;
 
-import org.lunaris.settings.preferences.CustomSeekBarPreference;
-import org.lunaris.settings.preferences.colorpicker.ColorPickerPreference;
+import lineageos.preference.GlobalSettingMainSwitchPreference;
+
 import org.lunaris.settings.utils.PinnedPreview;
 
 import java.util.Locale;
@@ -43,33 +45,158 @@ import java.util.Locale;
 @SearchIndexable
 public class SystemBlurSettings extends SettingsPreferenceFragment {
     private static final String KEY_PREVIEW = "system_blur_preview";
+    private static final String KEY_PRESET_CATEGORY = "system_blur_preset_category";
     private static final String KEY_SYSTEM_BLUR_RADIUS = "system_blur_radius";
     private static final String STATE_LIGHT_BACKDROP = "system_blur_light_backdrop";
     private static final float MAX_SYSTEM_BLUR_RADIUS_DP = 34f;
-    private static final String[] CLASSIC_RIM_KEYS = {
-            AxBlurCustomization.RIM_TOP_ALPHA,
-            AxBlurCustomization.RIM_BOTTOM_ALPHA,
-            AxBlurCustomization.RIM_SIDE_ALPHA,
-            AxBlurCustomization.RIM_EDGE_WIDTH,
-            AxBlurCustomization.RIM_GLOW_DEPTH,
-            AxBlurCustomization.RIM_GLOW_ALPHA,
-            AxBlurCustomization.RIM_CORNER_WIDTH_SCALE,
-            AxBlurCustomization.RIM_CORNER_ALPHA_SCALE,
-            AxBlurCustomization.RIM_CORNER_TAPER_POWER,
-    };
-    private static final String[] DIRECTIONAL_RIM_KEYS = {
-            AxBlurCustomization.RIM_LIGHT_ANGLE,
-            AxBlurCustomization.RIM_LIGHT_INTENSITY,
-            AxBlurCustomization.RIM_OPPOSITE_INTENSITY,
-            AxBlurCustomization.RIM_LIGHT_ANGLE_RANGE,
-            AxBlurCustomization.RIM_GLASS_EDGE_WIDTH,
-            AxBlurCustomization.RIM_GLASS_EDGE_POW,
-    };
-    private static final String[] LIQUID_RIM_KEYS = {
-            AxBlurCustomization.RIM_LIQUID_REFRACTION,
-            AxBlurCustomization.RIM_LIQUID_BEVEL_WIDTH,
-            AxBlurCustomization.RIM_LIQUID_CHROMA,
-    };
+
+    private enum GlassPreset {
+        REALISTIC(
+                "system_blur_preset_realistic",
+                R.string.glass_effect_realistic_title,
+                14f,
+                AxBlurCustomization.RIM_STYLE_LIQUID_GLASS,
+                100,
+                AxBlurCustomization.DEFAULT_RIM_TOP_ALPHA,
+                AxBlurCustomization.DEFAULT_RIM_BOTTOM_ALPHA,
+                AxBlurCustomization.DEFAULT_RIM_SIDE_ALPHA,
+                AxBlurCustomization.DEFAULT_RIM_EDGE_WIDTH_TENTHS,
+                AxBlurCustomization.DEFAULT_RIM_GLOW_DEPTH_TENTHS,
+                AxBlurCustomization.DEFAULT_RIM_GLOW_ALPHA,
+                AxBlurCustomization.DEFAULT_RIM_CORNER_WIDTH_SCALE,
+                AxBlurCustomization.DEFAULT_RIM_CORNER_ALPHA_SCALE,
+                AxBlurCustomization.DEFAULT_RIM_CORNER_TAPER_POWER_TENTHS,
+                131,
+                210,
+                145,
+                60,
+                90,
+                32,
+                135,
+                210,
+                35),
+        NATURAL(
+                "system_blur_preset_natural",
+                R.string.glass_effect_natural_title,
+                24f,
+                AxBlurCustomization.RIM_STYLE_LIQUID_GLASS,
+                88,
+                AxBlurCustomization.DEFAULT_RIM_TOP_ALPHA,
+                AxBlurCustomization.DEFAULT_RIM_BOTTOM_ALPHA,
+                AxBlurCustomization.DEFAULT_RIM_SIDE_ALPHA,
+                AxBlurCustomization.DEFAULT_RIM_EDGE_WIDTH_TENTHS,
+                AxBlurCustomization.DEFAULT_RIM_GLOW_DEPTH_TENTHS,
+                AxBlurCustomization.DEFAULT_RIM_GLOW_ALPHA,
+                AxBlurCustomization.DEFAULT_RIM_CORNER_WIDTH_SCALE,
+                AxBlurCustomization.DEFAULT_RIM_CORNER_ALPHA_SCALE,
+                AxBlurCustomization.DEFAULT_RIM_CORNER_TAPER_POWER_TENTHS,
+                131,
+                160,
+                100,
+                72,
+                70,
+                26,
+                55,
+                140,
+                0),
+        SOFT(
+                "system_blur_preset_soft",
+                R.string.glass_effect_soft_title,
+                36f,
+                AxBlurCustomization.RIM_STYLE_CLASSIC,
+                75,
+                22,
+                36,
+                14,
+                7,
+                140,
+                26,
+                100,
+                88,
+                45,
+                AxBlurCustomization.DEFAULT_RIM_LIGHT_ANGLE,
+                AxBlurCustomization.DEFAULT_RIM_LIGHT_INTENSITY,
+                AxBlurCustomization.DEFAULT_RIM_OPPOSITE_INTENSITY,
+                AxBlurCustomization.DEFAULT_RIM_LIGHT_ANGLE_RANGE,
+                AxBlurCustomization.DEFAULT_RIM_GLASS_EDGE_WIDTH_TENTHS,
+                AxBlurCustomization.DEFAULT_RIM_GLASS_EDGE_POW_TENTHS,
+                AxBlurCustomization.DEFAULT_RIM_LIQUID_REFRACTION,
+                AxBlurCustomization.DEFAULT_RIM_LIQUID_BEVEL_WIDTH_TENTHS,
+                AxBlurCustomization.DEFAULT_RIM_LIQUID_CHROMA);
+
+        final String prefKey;
+        @StringRes final int titleRes;
+        final float radiusDp;
+        final int rimStyle;
+        final int strength;
+        final int topAlpha;
+        final int bottomAlpha;
+        final int sideAlpha;
+        final int edgeWidth;
+        final int glowDepth;
+        final int glowAlpha;
+        final int cornerWidthScale;
+        final int cornerAlphaScale;
+        final int cornerTaperPower;
+        final int lightAngle;
+        final int lightIntensity;
+        final int oppositeIntensity;
+        final int lightAngleRange;
+        final int glassEdgeWidth;
+        final int glassEdgePow;
+        final int liquidRefraction;
+        final int liquidBevelWidth;
+        final int liquidChroma;
+
+        GlassPreset(
+                String prefKey,
+                @StringRes int titleRes,
+                float radiusDp,
+                int rimStyle,
+                int strength,
+                int topAlpha,
+                int bottomAlpha,
+                int sideAlpha,
+                int edgeWidth,
+                int glowDepth,
+                int glowAlpha,
+                int cornerWidthScale,
+                int cornerAlphaScale,
+                int cornerTaperPower,
+                int lightAngle,
+                int lightIntensity,
+                int oppositeIntensity,
+                int lightAngleRange,
+                int glassEdgeWidth,
+                int glassEdgePow,
+                int liquidRefraction,
+                int liquidBevelWidth,
+                int liquidChroma) {
+            this.prefKey = prefKey;
+            this.titleRes = titleRes;
+            this.radiusDp = radiusDp;
+            this.rimStyle = rimStyle;
+            this.strength = strength;
+            this.topAlpha = topAlpha;
+            this.bottomAlpha = bottomAlpha;
+            this.sideAlpha = sideAlpha;
+            this.edgeWidth = edgeWidth;
+            this.glowDepth = glowDepth;
+            this.glowAlpha = glowAlpha;
+            this.cornerWidthScale = cornerWidthScale;
+            this.cornerAlphaScale = cornerAlphaScale;
+            this.cornerTaperPower = cornerTaperPower;
+            this.lightAngle = lightAngle;
+            this.lightIntensity = lightIntensity;
+            this.oppositeIntensity = oppositeIntensity;
+            this.lightAngleRange = lightAngleRange;
+            this.glassEdgeWidth = glassEdgeWidth;
+            this.glassEdgePow = glassEdgePow;
+            this.liquidRefraction = liquidRefraction;
+            this.liquidBevelWidth = liquidBevelWidth;
+            this.liquidChroma = liquidChroma;
+        }
+    }
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mCustomizationListener = this::refreshPreview;
@@ -81,6 +208,8 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
     };
 
     private AxBlurCustomization mCustomization;
+    private GlobalSettingMainSwitchPreference mMasterSwitch;
+    private PreferenceCategory mPresetCategory;
     private SystemBlurPreviewView mPreviewView;
     private TextView mHeaderSummary;
     private TextView mValuesSummary;
@@ -97,26 +226,39 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
         }
         mCustomization = AxBlurCustomization.getInstance(requireContext());
         addPreferencesFromResource(R.xml.system_blur_settings);
-        ((CustomSeekBarPreference) findPreference(AxBlurCustomization.RIM_CORNER_TAPER_POWER))
-                .setMin(1);
-        ((CustomSeekBarPreference) findPreference(AxBlurCustomization.RIM_LIGHT_ANGLE_RANGE))
-                .setMin(15);
-        ((CustomSeekBarPreference) findPreference(AxBlurCustomization.RIM_GLASS_EDGE_WIDTH))
-                .setMin(10);
-        ((CustomSeekBarPreference) findPreference(AxBlurCustomization.RIM_GLASS_EDGE_POW))
-                .setMin(5);
-        ((CustomSeekBarPreference) findPreference(AxBlurCustomization.RIM_LIQUID_BEVEL_WIDTH))
-                .setMin(20);
-        findPreference(AxBlurCustomization.TINT_MODE).setOnPreferenceChangeListener(
-                (preference, value) -> {
-                    updateCustomColor(Integer.parseInt((String) value));
-                    return true;
+
+        mMasterSwitch = findPreference(AxBlurCustomization.RIM_ENABLED);
+        mPresetCategory = findPreference(KEY_PRESET_CATEGORY);
+        if (mMasterSwitch != null) {
+            mMasterSwitch.setOnPreferenceChangeListener((preference, newValue) -> {
+                final boolean enabled = Boolean.TRUE.equals(newValue);
+                final ContentResolver resolver = requireContext().getContentResolver();
+                if (enabled) {
+                    if (Settings.Global.getString(resolver, AxBlurCustomization.RIM_STYLE) == null) {
+                        applyPreset(resolver, GlassPreset.NATURAL);
+                    } else {
+                        Settings.Global.putInt(resolver, AxBlurCustomization.RADIUS_ENABLED, 1);
+                        Settings.Global.putInt(resolver, AxBlurCustomization.TINT_ENABLED, 0);
+                        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_ENABLED, 1);
+                    }
+                } else {
+                    disableGlassEffect(resolver);
+                }
+                updatePresetVisibilityAndRadios(resolver, enabled);
+                return true;
+            });
+        }
+
+        for (GlassPreset preset : GlassPreset.values()) {
+            final SelectorWithWidgetPreference pref = findPreference(preset.prefKey);
+            if (pref != null) {
+                pref.setOnClickListener(emiter -> {
+                    final ContentResolver resolver = requireContext().getContentResolver();
+                    applyPreset(resolver, preset);
+                    updatePresetVisibilityAndRadios(resolver, true);
                 });
-        findPreference(AxBlurCustomization.RIM_STYLE).setOnPreferenceChangeListener(
-                (preference, value) -> {
-                    updateRimStyleVisibility(Integer.parseInt((String) value));
-                    return true;
-                });
+            }
+        }
     }
 
     @Override
@@ -195,11 +337,6 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
     @Override
     public void onResume() {
         super.onResume();
-        final ContentResolver resolver = requireContext().getContentResolver();
-        updateCustomColor(Settings.Global.getInt(resolver,
-                AxBlurCustomization.TINT_MODE, AxBlurCustomization.TINT_ACCENT));
-        updateRimStyleVisibility(Settings.Global.getInt(resolver,
-                AxBlurCustomization.RIM_STYLE, AxBlurCustomization.DEFAULT_RIM_STYLE));
         refreshPreview();
     }
 
@@ -216,28 +353,117 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
         super.onDestroyView();
     }
 
-    private void updateCustomColor(int mode) {
-        final Preference pref = findPreference(AxBlurCustomization.TINT_COLOR);
-        if (pref != null) {
-            pref.setVisible(mode == AxBlurCustomization.TINT_CUSTOM);
-        }
+    private void applyPreset(ContentResolver resolver, GlassPreset preset) {
+        Settings.Global.putInt(resolver, AxBlurCustomization.TINT_ENABLED, 0);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RADIUS_ENABLED, 1);
+        Settings.Global.putFloat(resolver, AxBlurCustomization.RADIUS_DP, preset.radiusDp);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_COLOR,
+                AxBlurCustomization.DEFAULT_RIM_COLOR);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_STYLE, preset.rimStyle);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_STRENGTH, preset.strength);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_TOP_ALPHA, preset.topAlpha);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_BOTTOM_ALPHA, preset.bottomAlpha);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_SIDE_ALPHA, preset.sideAlpha);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_EDGE_WIDTH, preset.edgeWidth);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_GLOW_DEPTH, preset.glowDepth);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_GLOW_ALPHA, preset.glowAlpha);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_CORNER_WIDTH_SCALE,
+                preset.cornerWidthScale);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_CORNER_ALPHA_SCALE,
+                preset.cornerAlphaScale);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_CORNER_TAPER_POWER,
+                preset.cornerTaperPower);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_LIGHT_ANGLE, preset.lightAngle);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_LIGHT_INTENSITY,
+                preset.lightIntensity);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_OPPOSITE_INTENSITY,
+                preset.oppositeIntensity);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_LIGHT_ANGLE_RANGE,
+                preset.lightAngleRange);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_GLASS_EDGE_WIDTH,
+                preset.glassEdgeWidth);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_GLASS_EDGE_POW,
+                preset.glassEdgePow);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_LIQUID_REFRACTION,
+                preset.liquidRefraction);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_LIQUID_BEVEL_WIDTH,
+                preset.liquidBevelWidth);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_LIQUID_CHROMA,
+                preset.liquidChroma);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_ENABLED, 1);
     }
 
-    private void updateRimStyleVisibility(int style) {
-        final boolean directional = style == AxBlurCustomization.RIM_STYLE_DIRECTIONAL_GLASS;
-        final boolean liquid = style == AxBlurCustomization.RIM_STYLE_LIQUID_GLASS;
-        final boolean classic = !directional && !liquid;
-        for (String key : CLASSIC_RIM_KEYS) {
-            final Preference pref = findPreference(key);
-            if (pref != null) pref.setVisible(classic);
+    private void disableGlassEffect(ContentResolver resolver) {
+        Settings.Global.putInt(resolver, AxBlurCustomization.TINT_ENABLED, 0);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RADIUS_ENABLED, 0);
+        Settings.Global.putInt(resolver, AxBlurCustomization.RIM_ENABLED, 0);
+    }
+
+    @Nullable
+    private GlassPreset detectPreset(ContentResolver resolver) {
+        final int style = Settings.Global.getInt(resolver,
+                AxBlurCustomization.RIM_STYLE, AxBlurCustomization.DEFAULT_RIM_STYLE);
+        final int strength = Settings.Global.getInt(resolver,
+                AxBlurCustomization.RIM_STRENGTH, AxBlurCustomization.DEFAULT_RIM_STRENGTH);
+        final int color = Settings.Global.getInt(resolver,
+                AxBlurCustomization.RIM_COLOR, AxBlurCustomization.DEFAULT_RIM_COLOR);
+        final float radiusDp = Settings.Global.getFloat(resolver,
+                AxBlurCustomization.RADIUS_DP, -1f);
+        if (color != AxBlurCustomization.DEFAULT_RIM_COLOR) {
+            return null;
         }
-        for (String key : DIRECTIONAL_RIM_KEYS) {
-            final Preference pref = findPreference(key);
-            if (pref != null) pref.setVisible(directional || liquid);
+        for (GlassPreset preset : GlassPreset.values()) {
+            if (preset.rimStyle != style || preset.strength != strength) {
+                continue;
+            }
+            if (radiusDp >= 0f && Math.abs(radiusDp - preset.radiusDp) > 0.5f) {
+                continue;
+            }
+            if (style == AxBlurCustomization.RIM_STYLE_LIQUID_GLASS) {
+                final int refr = Settings.Global.getInt(resolver,
+                        AxBlurCustomization.RIM_LIQUID_REFRACTION,
+                        AxBlurCustomization.DEFAULT_RIM_LIQUID_REFRACTION);
+                final int bevel = Settings.Global.getInt(resolver,
+                        AxBlurCustomization.RIM_LIQUID_BEVEL_WIDTH,
+                        AxBlurCustomization.DEFAULT_RIM_LIQUID_BEVEL_WIDTH_TENTHS);
+                final int chroma = Settings.Global.getInt(resolver,
+                        AxBlurCustomization.RIM_LIQUID_CHROMA,
+                        AxBlurCustomization.DEFAULT_RIM_LIQUID_CHROMA);
+                final int light = Settings.Global.getInt(resolver,
+                        AxBlurCustomization.RIM_LIGHT_INTENSITY,
+                        AxBlurCustomization.DEFAULT_RIM_LIGHT_INTENSITY);
+                if (refr == preset.liquidRefraction && bevel == preset.liquidBevelWidth
+                        && chroma == preset.liquidChroma && light == preset.lightIntensity) {
+                    return preset;
+                }
+            } else {
+                final int top = Settings.Global.getInt(resolver,
+                        AxBlurCustomization.RIM_TOP_ALPHA, AxBlurCustomization.DEFAULT_RIM_TOP_ALPHA);
+                final int bottom = Settings.Global.getInt(resolver,
+                        AxBlurCustomization.RIM_BOTTOM_ALPHA,
+                        AxBlurCustomization.DEFAULT_RIM_BOTTOM_ALPHA);
+                final int glow = Settings.Global.getInt(resolver,
+                        AxBlurCustomization.RIM_GLOW_ALPHA,
+                        AxBlurCustomization.DEFAULT_RIM_GLOW_ALPHA);
+                if (top == preset.topAlpha && bottom == preset.bottomAlpha
+                        && glow == preset.glowAlpha) {
+                    return preset;
+                }
+            }
         }
-        for (String key : LIQUID_RIM_KEYS) {
-            final Preference pref = findPreference(key);
-            if (pref != null) pref.setVisible(liquid);
+        return null;
+    }
+
+    private void updatePresetVisibilityAndRadios(ContentResolver resolver, boolean enabled) {
+        if (mPresetCategory != null) {
+            mPresetCategory.setVisible(enabled);
+        }
+        final GlassPreset active = enabled ? detectPreset(resolver) : null;
+        for (GlassPreset preset : GlassPreset.values()) {
+            final SelectorWithWidgetPreference pref = findPreference(preset.prefKey);
+            if (pref != null) {
+                pref.setChecked(preset == active);
+            }
         }
     }
 
@@ -253,17 +479,20 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
             return;
         }
         final Context context = requireContext();
+        final ContentResolver resolver = context.getContentResolver();
         final AxBlurCustomization.State state = mCustomization.getState();
         final boolean blurDisabled = isGlobalWindowBlurDisabled(context);
         final float defaultRadiusPx = readDefaultSystemBlurRadiusPx(context);
         final float effectiveRadiusPx = blurDisabled
                 ? 0f : state.resolveRadius(context, defaultRadiusPx);
 
-        updateRimStyleVisibility(Settings.Global.getInt(context.getContentResolver(),
-                AxBlurCustomization.RIM_STYLE, AxBlurCustomization.DEFAULT_RIM_STYLE));
+        if (mMasterSwitch != null && mMasterSwitch.isChecked() != state.rim.enabled) {
+            mMasterSwitch.setChecked(state.rim.enabled);
+        }
+        updatePresetVisibilityAndRadios(resolver, state.rim.enabled);
         mPreviewView.setPreviewState(state, effectiveRadiusPx);
         mHeaderSummary.setText(buildHeaderSummary(context, state, effectiveRadiusPx, blurDisabled));
-        mValuesSummary.setText(buildRimValuesSummary(state));
+        mValuesSummary.setText(buildValuesSummary(resolver, state));
     }
 
     private boolean isGlobalWindowBlurDisabled(Context context) {
@@ -293,53 +522,19 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
                     ? formatDecimal(dp) + " dp"
                     : Math.round(dp) + " dp";
         }
-        final String tintText = formatTintSummary(context, state);
-        return getString(R.string.system_blur_radius_title) + " " + blurText
-                + " · " + getString(R.string.system_blur_tint_category) + " " + tintText;
+        return getString(R.string.system_blur_radius_title) + " " + blurText;
     }
 
-    private String buildRimValuesSummary(AxBlurCustomization.State state) {
-        final AxBlurCustomization.Rim rim = state.rim;
-        if (!rim.enabled) {
-            return getString(R.string.system_blur_rim_category) + ": "
+    private String buildValuesSummary(ContentResolver resolver, AxBlurCustomization.State state) {
+        if (!state.rim.enabled) {
+            return getString(R.string.glass_effect_enable_title) + ": "
                     + getString(R.string.system_blur_preview_state_off);
         }
-        final String styleLabel = formatRimStyle(requireContext(), rim.style);
-        if (rim.style == AxBlurCustomization.RIM_STYLE_LIQUID_GLASS) {
-            return styleLabel + " · " + formatColorHex(rim.color)
-                    + " · Refr " + Math.round(rim.liquidRefraction * 100f) + "%"
-                    + " · Chroma " + Math.round(rim.liquidChroma * 100f) + "%\n"
-                    + "Bevel " + formatDecimal(rim.liquidBevelWidthDp) + "dp"
-                    + " · Angle " + Math.round(rim.lightAngleDeg) + "°"
-                    + " · Light " + Math.round(rim.lightIntensity * 100f) + "/"
-                    + Math.round(rim.oppositeLightIntensity * 100f) + "%";
-        }
-        if (rim.style == AxBlurCustomization.RIM_STYLE_DIRECTIONAL_GLASS) {
-            return styleLabel + " · " + formatColorHex(rim.color)
-                    + " · Str " + Math.round(rim.strength * 100f) + "%"
-                    + " · Angle " + Math.round(rim.lightAngleDeg) + "°\n"
-                    + "Light " + Math.round(rim.lightIntensity * 100f) + "/"
-                    + Math.round(rim.oppositeLightIntensity * 100f) + "%"
-                    + " · Spread " + Math.round(rim.lightAngleRange * 100f) + "%"
-                    + " · Bevel " + formatDecimal(rim.glassEdgeWidthDp) + "dp ("
-                    + formatDecimal(rim.glassEdgePower) + ")";
-        }
-        return styleLabel + " · " + formatColorHex(rim.color)
-                + " · Str " + Math.round(rim.strength * 100f) + "%"
-                + " · Top " + Math.round(rim.topAlpha * 100f) + "%"
-                + " · Btm " + Math.round(rim.bottomAlpha * 100f) + "%"
-                + " · Side " + Math.round(rim.sideAlpha * 100f) + "%\n"
-                + "Edge " + formatDecimal(rim.edgeWidthDp) + "dp"
-                + " · Glow " + formatDecimal(rim.glowDepthDp) + "dp ("
-                + Math.round(rim.glowAlpha * 100f) + "%)"
-                + " · Cnr " + Math.round(rim.cornerWidthScale * 100f) + "/"
-                + Math.round(rim.cornerAlphaScale * 100f) + "% ("
-                + formatDecimal(rim.cornerTaperPower) + ")";
-    }
-
-    private String formatRimStyle(Context context, int style) {
-        final String[] styles = context.getResources().getStringArray(R.array.system_blur_rim_styles);
-        return (style >= 0 && style < styles.length) ? styles[style] : "";
+        final GlassPreset preset = detectPreset(resolver);
+        final String styleName = preset != null
+                ? getString(preset.titleRes)
+                : getString(R.string.glass_effect_custom_label);
+        return getString(R.string.glass_effect_style_title) + ": " + styleName;
     }
 
     private String buildDetailedValuesText(Context context) {
@@ -358,13 +553,17 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
         final String off = getString(R.string.system_blur_preview_state_off);
 
         final StringBuilder sb = new StringBuilder();
-        sb.append(getString(R.string.dialog_blur_title)).append(": ")
-                .append(dialogBlur ? on : off).append('\n');
-        sb.append(getString(R.string.toast_blur_title)).append(": ")
-                .append(toastBlur ? on : off).append('\n');
-        sb.append(getString(R.string.power_menu_blur_title)).append(": ")
-                .append(powerMenuBlur ? on : off).append('\n');
-        sb.append(getString(R.string.system_blur_radius_category)).append(": ");
+        sb.append(getString(R.string.glass_effect_enable_title)).append(": ")
+                .append(state.rim.enabled ? on : off).append('\n');
+        if (state.rim.enabled) {
+            final GlassPreset preset = detectPreset(resolver);
+            sb.append(getString(R.string.glass_effect_style_title)).append(": ")
+                    .append(preset != null
+                            ? getString(preset.titleRes)
+                            : getString(R.string.glass_effect_custom_label))
+                    .append('\n');
+        }
+        sb.append(getString(R.string.system_blur_radius_title)).append(": ");
         if (blurDisabled) {
             sb.append(getString(R.string.system_blur_preview_disabled_label));
         } else if (state.radiusEnabled) {
@@ -373,81 +572,14 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
             sb.append(getString(R.string.system_blur_preview_default_label))
                     .append(" (").append(formatDecimal(defaultRadiusDp)).append(" dp)");
         }
-        sb.append('\n');
-        sb.append(getString(R.string.system_blur_tint_category)).append(": ")
-                .append(formatTintSummary(context, state)).append("\n\n");
-
-        final AxBlurCustomization.Rim rim = state.rim;
-        sb.append(getString(R.string.system_blur_rim_category)).append(": ")
-                .append(rim.enabled ? on : off).append('\n');
-        if (rim.enabled) {
-            sb.append(getString(R.string.system_blur_rim_style_title)).append(": ")
-                    .append(formatRimStyle(context, rim.style)).append('\n')
-                    .append(getString(R.string.system_blur_rim_color_title)).append(": ")
-                    .append(formatColorHex(rim.color)).append('\n')
-                    .append(getString(R.string.system_blur_rim_strength_title)).append(": ")
-                    .append(Math.round(rim.strength * 100f)).append("%\n");
-            if (rim.style == AxBlurCustomization.RIM_STYLE_DIRECTIONAL_GLASS
-                    || rim.style == AxBlurCustomization.RIM_STYLE_LIQUID_GLASS) {
-                sb.append(getString(R.string.system_blur_rim_light_angle_title)).append(": ")
-                        .append(Math.round(rim.lightAngleDeg)).append("°\n")
-                        .append(getString(R.string.system_blur_rim_light_intensity_title))
-                        .append(": ").append(Math.round(rim.lightIntensity * 100f)).append("%\n")
-                        .append(getString(R.string.system_blur_rim_opposite_intensity_title))
-                        .append(": ").append(Math.round(rim.oppositeLightIntensity * 100f))
-                        .append("%\n")
-                        .append(getString(R.string.system_blur_rim_light_angle_range_title))
-                        .append(": ").append(Math.round(rim.lightAngleRange * 100f)).append("%\n")
-                        .append(getString(R.string.system_blur_rim_glass_edge_width_title))
-                        .append(": ").append(formatDecimal(rim.glassEdgeWidthDp)).append(" dp\n")
-                        .append(getString(R.string.system_blur_rim_glass_edge_pow_title))
-                        .append(": ").append(formatDecimal(rim.glassEdgePower));
-                if (rim.style == AxBlurCustomization.RIM_STYLE_LIQUID_GLASS) {
-                    sb.append('\n')
-                            .append(getString(R.string.system_blur_rim_liquid_refraction_title))
-                            .append(": ").append(Math.round(rim.liquidRefraction * 100f))
-                            .append("%\n")
-                            .append(getString(R.string.system_blur_rim_liquid_bevel_width_title))
-                            .append(": ").append(formatDecimal(rim.liquidBevelWidthDp))
-                            .append(" dp\n")
-                            .append(getString(R.string.system_blur_rim_liquid_chroma_title))
-                            .append(": ").append(Math.round(rim.liquidChroma * 100f)).append("%");
-                }
-            } else {
-                sb.append(getString(R.string.system_blur_rim_top_title)).append(": ")
-                        .append(Math.round(rim.topAlpha * 100f)).append("%\n")
-                        .append(getString(R.string.system_blur_rim_bottom_title)).append(": ")
-                        .append(Math.round(rim.bottomAlpha * 100f)).append("%\n")
-                        .append(getString(R.string.system_blur_rim_side_title)).append(": ")
-                        .append(Math.round(rim.sideAlpha * 100f)).append("%\n")
-                        .append(getString(R.string.system_blur_rim_width_title)).append(": ")
-                        .append(formatDecimal(rim.edgeWidthDp)).append(" dp\n")
-                        .append(getString(R.string.system_blur_rim_depth_title)).append(": ")
-                        .append(formatDecimal(rim.glowDepthDp)).append(" dp\n")
-                        .append(getString(R.string.system_blur_rim_glow_title)).append(": ")
-                        .append(Math.round(rim.glowAlpha * 100f)).append("%\n")
-                        .append(getString(R.string.system_blur_rim_corner_width_title)).append(": ")
-                        .append(Math.round(rim.cornerWidthScale * 100f)).append("%\n")
-                        .append(getString(R.string.system_blur_rim_corner_brightness_title))
-                        .append(": ").append(Math.round(rim.cornerAlphaScale * 100f)).append("%\n")
-                        .append(getString(R.string.system_blur_rim_taper_title)).append(": ")
-                        .append(formatDecimal(rim.cornerTaperPower));
-            }
-        }
+        sb.append("\n\n");
+        sb.append(getString(R.string.dialog_blur_title)).append(": ")
+                .append(dialogBlur ? on : off).append('\n');
+        sb.append(getString(R.string.toast_blur_title)).append(": ")
+                .append(toastBlur ? on : off).append('\n');
+        sb.append(getString(R.string.power_menu_blur_title)).append(": ")
+                .append(powerMenuBlur ? on : off);
         return sb.toString();
-    }
-
-    private String formatTintSummary(Context context, AxBlurCustomization.State state) {
-        if (!state.tintEnabled) {
-            return getString(R.string.system_blur_preview_default_label);
-        }
-        final String[] modes = context.getResources().getStringArray(R.array.system_blur_tint_modes);
-        final int mode = state.getTintMode();
-        final String modeLabel = (mode >= 0 && mode < modes.length) ? modes[mode] : "";
-        final String colorPart = mode == AxBlurCustomization.TINT_CUSTOM
-                ? String.format(Locale.US, "#%06X", state.getTintColor() & 0x00FFFFFF)
-                : modeLabel;
-        return colorPart + " (" + state.getTintAlphaPercent() + "%)";
     }
 
     private void showValuesDialog() {
@@ -465,90 +597,30 @@ public class SystemBlurSettings extends SettingsPreferenceFragment {
                     final ClipboardManager clipboard =
                             context.getSystemService(ClipboardManager.class);
                     if (clipboard != null) {
-                        clipboard.setPrimaryClip(ClipData.newPlainText("System blur", details));
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Glass effect", details));
                         Toast.makeText(context, R.string.system_blur_preview_copied,
                                 Toast.LENGTH_SHORT).show();
                     }
                 })
                 .setNegativeButton(R.string.system_blur_preview_reset_rim, (dialog, which) ->
-                        resetRimDefaults())
+                        resetGlassDefaults())
                 .show();
     }
 
-    private void resetRimDefaults() {
+    private void resetGlassDefaults() {
         if (!isAdded()) return;
         final Context context = requireContext();
         final ContentResolver resolver = context.getContentResolver();
-
         Settings.Global.putInt(resolver, AxBlurCustomization.RIM_COLOR,
                 AxBlurCustomization.DEFAULT_RIM_COLOR);
-        final ColorPickerPreference colorPref = findPreference(AxBlurCustomization.RIM_COLOR);
-        if (colorPref != null) {
-            colorPref.onColorChanged(AxBlurCustomization.DEFAULT_RIM_COLOR);
-        }
-
-        resetSeekBar(resolver, AxBlurCustomization.RIM_STRENGTH,
-                AxBlurCustomization.DEFAULT_RIM_STRENGTH);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_TOP_ALPHA,
-                AxBlurCustomization.DEFAULT_RIM_TOP_ALPHA);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_BOTTOM_ALPHA,
-                AxBlurCustomization.DEFAULT_RIM_BOTTOM_ALPHA);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_SIDE_ALPHA,
-                AxBlurCustomization.DEFAULT_RIM_SIDE_ALPHA);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_EDGE_WIDTH,
-                AxBlurCustomization.DEFAULT_RIM_EDGE_WIDTH_TENTHS);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_GLOW_DEPTH,
-                AxBlurCustomization.DEFAULT_RIM_GLOW_DEPTH_TENTHS);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_GLOW_ALPHA,
-                AxBlurCustomization.DEFAULT_RIM_GLOW_ALPHA);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_CORNER_WIDTH_SCALE,
-                AxBlurCustomization.DEFAULT_RIM_CORNER_WIDTH_SCALE);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_CORNER_ALPHA_SCALE,
-                AxBlurCustomization.DEFAULT_RIM_CORNER_ALPHA_SCALE);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_CORNER_TAPER_POWER,
-                AxBlurCustomization.DEFAULT_RIM_CORNER_TAPER_POWER_TENTHS);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_LIGHT_ANGLE,
-                AxBlurCustomization.DEFAULT_RIM_LIGHT_ANGLE);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_LIGHT_INTENSITY,
-                AxBlurCustomization.DEFAULT_RIM_LIGHT_INTENSITY);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_OPPOSITE_INTENSITY,
-                AxBlurCustomization.DEFAULT_RIM_OPPOSITE_INTENSITY);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_LIGHT_ANGLE_RANGE,
-                AxBlurCustomization.DEFAULT_RIM_LIGHT_ANGLE_RANGE);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_GLASS_EDGE_WIDTH,
-                AxBlurCustomization.DEFAULT_RIM_GLASS_EDGE_WIDTH_TENTHS);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_GLASS_EDGE_POW,
-                AxBlurCustomization.DEFAULT_RIM_GLASS_EDGE_POW_TENTHS);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_LIQUID_REFRACTION,
-                AxBlurCustomization.DEFAULT_RIM_LIQUID_REFRACTION);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_LIQUID_BEVEL_WIDTH,
-                AxBlurCustomization.DEFAULT_RIM_LIQUID_BEVEL_WIDTH_TENTHS);
-        resetSeekBar(resolver, AxBlurCustomization.RIM_LIQUID_CHROMA,
-                AxBlurCustomization.DEFAULT_RIM_LIQUID_CHROMA);
-
-        refreshPreview();
+        disableGlassEffect(resolver);
+        updatePresetVisibilityAndRadios(resolver, false);
         Toast.makeText(context, R.string.system_blur_preview_rim_reset_done,
                 Toast.LENGTH_SHORT).show();
     }
 
-    private void resetSeekBar(ContentResolver resolver, String key, int value) {
-        Settings.Global.putInt(resolver, key, value);
-        final CustomSeekBarPreference pref = findPreference(key);
-        if (pref != null) {
-            pref.setValue(value, true);
-            pref.setValue(value);
-        }
-    }
-
     private static String formatDecimal(float value) {
         return String.format(Locale.US, "%.1f", value);
-    }
-
-    private static String formatColorHex(int color) {
-        if (Color.alpha(color) == 0xFF) {
-            return String.format(Locale.US, "#%06X", color & 0x00FFFFFF);
-        }
-        return String.format(Locale.US, "#%08X", color);
     }
 
     @Override

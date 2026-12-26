@@ -27,6 +27,8 @@ import com.android.settings.R
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.search.BaseSearchIndexProvider
 import com.android.settingslib.search.SearchIndexable
+import com.android.settingslib.widget.SelectorWithWidgetPreference
+import lineageos.preference.SecureSettingMainSwitchPreference
 import org.lunaris.settings.preferences.SecureSettingListPreference
 import org.lunaris.settings.preferences.SecureSettingsStore
 import org.lunaris.settings.utils.pinPreview
@@ -269,42 +271,129 @@ class ModularQsTileBackgroundSettings : ModularQsPage(R.xml.modular_qs_tile_back
 @SearchIndexable
 class ModularQsRimSettings : ModularQsPage(R.xml.modular_qs_rim) {
 
+    private enum class RimPreset(
+        val prefKey: String,
+        val values: Map<RimOption, Int>,
+    ) {
+        REALISTIC(
+            "modular_qs_rim_preset_realistic",
+            mapOf(
+                RimOption.THICKNESS to 10,
+                RimOption.GLOW_DEPTH to 75,
+                RimOption.GLOW_OPACITY to 26,
+                RimOption.TOP_OPACITY to 72,
+                RimOption.BOTTOM_OPACITY to 56,
+                RimOption.SIDE_OPACITY to 16,
+                RimOption.CORNER_WIDTH to 90,
+                RimOption.CORNER_OPACITY to 100,
+                RimOption.CORNER_TAPER to 58,
+                RimOption.INSET to 0,
+                RimOption.RADIUS to -1,
+                RimOption.INTENSITY to 95,
+                RimOption.SPREAD to 360,
+            ),
+        ),
+        NATURAL(
+            "modular_qs_rim_preset_natural",
+            mapOf(
+                RimOption.THICKNESS to 8,
+                RimOption.GLOW_DEPTH to 125,
+                RimOption.GLOW_OPACITY to 30,
+                RimOption.TOP_OPACITY to 38,
+                RimOption.BOTTOM_OPACITY to 48,
+                RimOption.SIDE_OPACITY to 10,
+                RimOption.CORNER_WIDTH to 100,
+                RimOption.CORNER_OPACITY to 85,
+                RimOption.CORNER_TAPER to 64,
+                RimOption.INSET to 0,
+                RimOption.RADIUS to -1,
+                RimOption.INTENSITY to 78,
+                RimOption.SPREAD to 360,
+            ),
+        ),
+        SOFT(
+            "modular_qs_rim_preset_soft",
+            mapOf(
+                RimOption.THICKNESS to 6,
+                RimOption.GLOW_DEPTH to 180,
+                RimOption.GLOW_OPACITY to 38,
+                RimOption.TOP_OPACITY to 24,
+                RimOption.BOTTOM_OPACITY to 30,
+                RimOption.SIDE_OPACITY to 18,
+                RimOption.CORNER_WIDTH to 100,
+                RimOption.CORNER_OPACITY to 92,
+                RimOption.CORNER_TAPER to 40,
+                RimOption.INSET to 0,
+                RimOption.RADIUS to -1,
+                RimOption.INTENSITY to 62,
+                RimOption.SPREAD to 360,
+            ),
+        ),
+    }
+
     override fun onPreferencesCreated() {
         color(RimOption.START_COLOR.key) { RimOption.START_COLOR.default }
         color(RimOption.END_COLOR.key) { RimOption.END_COLOR.default }
+
+        findPreference<SecureSettingMainSwitchPreference>(RimOption.ENABLED.key)
+            ?.setOnPreferenceChangeListener { _, newValue ->
+                val enabled = newValue as Boolean
+                if (enabled && Keys.secureOptionalInt(resolver, RimOption.TOP_OPACITY.key) == null) {
+                    applyPreset(RimPreset.NATURAL)
+                }
+                true
+            }
+
+        RimPreset.entries.forEach { preset ->
+            findPreference<SelectorWithWidgetPreference>(preset.prefKey)?.setOnClickListener {
+                applyPreset(preset)
+                Keys.putSecureInt(resolver, RimOption.ENABLED.key, 1)
+                updateState()
+            }
+        }
     }
+
+    private fun applyPreset(preset: RimPreset) {
+        preset.values.forEach { (option, value) ->
+            Keys.putSecureInt(resolver, option.key, value)
+        }
+    }
+
+    private fun detectPreset(rim: RimValues): RimPreset? =
+        RimPreset.entries.firstOrNull { preset ->
+            preset.values.all { (option, value) -> rim[option] == value }
+        }
 
     override fun updateState() {
         val cos = Keys.secureBool(resolver, Keys.COS_TILE_BACKGROUND, false)
         val rim = RimValues.read(resolver)
         val shown = rim.enabled && !cos
-        findPreference<Preference>(RimOption.ENABLED.key)?.apply {
+        findPreference<SecureSettingMainSwitchPreference>(RimOption.ENABLED.key)?.apply {
             isEnabled = !cos
-            summary = if (cos) getString(R.string.modular_qs_cos_override_summary) else null
+            isChecked = rim.enabled
         }
-        visible(RimOption.NOTIFICATIONS.key, shown)
-        visible(SHAPE_CATEGORY, shown)
-        visible(LIGHT_CATEGORY, shown)
-        visible(COLOR_CATEGORY, shown)
+        visible(COS_OVERRIDE_FOOTER, cos)
+        visible(PRESET_CATEGORY, shown)
+        visible(OPTIONS_CATEGORY, shown)
+
+        val activePreset = if (shown) detectPreset(rim) else null
+        RimPreset.entries.forEach { preset ->
+            findPreference<SelectorWithWidgetPreference>(preset.prefKey)?.isChecked =
+                preset == activePreset
+        }
+
         val mode = rim[RimOption.COLOR_MODE]
-        visible(RimOption.DIRECTION.key, rim[RimOption.SPREAD] < 360)
         visible(RimOption.END_COLOR.key, mode != RimOption.SOLID)
-        visible(RimOption.GRADIENT_DIRECTION.key, mode != RimOption.SOLID)
-        visible(RimOption.GRADIENT_MIDPOINT.key, mode != RimOption.SOLID)
         findPreference<Preference>(RimOption.START_COLOR.key)?.setTitle(
             if (mode == RimOption.SOLID) R.string.modular_qs_rim_color
             else R.string.modular_qs_gradient_start_color
         )
-        findPreference<Preference>(RimOption.GRADIENT_MIDPOINT.key)?.setTitle(
-            if (mode == RimOption.SWEEP) R.string.modular_qs_rim_end_position
-            else R.string.modular_qs_rim_midpoint
-        )
     }
 
     companion object {
-        private const val SHAPE_CATEGORY = "modular_qs_rim_shape_category"
-        private const val LIGHT_CATEGORY = "modular_qs_rim_light_category"
-        private const val COLOR_CATEGORY = "modular_qs_rim_color_category"
+        private const val PRESET_CATEGORY = "modular_qs_rim_preset_category"
+        private const val OPTIONS_CATEGORY = "modular_qs_rim_options_category"
+        private const val COS_OVERRIDE_FOOTER = "modular_qs_rim_cos_override_footer"
 
         @JvmField
         val SEARCH_INDEX_DATA_PROVIDER = ModularQsSearchIndexProvider(R.xml.modular_qs_rim)

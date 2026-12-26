@@ -1,46 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="system_blur_rim_category">Glass rim</string>
-    <string name="system_blur_rim_title">Enable glass rim</string>
-    <string name="system_blur_rim_summary">Add soft edge highlights to system and launcher blur surfaces</string>
-    <string name="system_blur_rim_style_title">Rim style</string>
-    <string name="system_blur_rim_color_title">Rim color</string>
-    <string name="system_blur_rim_strength_title">Overall brightness</string>
-    <string name="system_blur_rim_top_title">Top edge brightness</string>
-    <string name="system_blur_rim_bottom_title">Bottom edge brightness</string>
-    <string name="system_blur_rim_side_title">Side edge brightness</string>
-    <string name="system_blur_rim_width_title">Edge width</string>
-    <string name="system_blur_rim_depth_title">Glow depth</string>
-    <string name="system_blur_rim_glow_title">Glow brightness</string>
-    <string name="system_blur_rim_corner_width_title">Corner width</string>
-    <string name="system_blur_rim_corner_width_summary" formatted="false">Lower values make corners thinner; 100% keeps the width uniform</string>
-    <string name="system_blur_rim_corner_brightness_title">Corner brightness</string>
-    <string name="system_blur_rim_taper_title">Corner taper</string>
-    <string name="system_blur_rim_taper_summary">Higher values concentrate thinning more narrowly in the corners</string>
-    <string name="system_blur_rim_light_angle_title">Light angle</string>
-    <string name="system_blur_rim_light_intensity_title">Primary light intensity</string>
-    <string name="system_blur_rim_opposite_intensity_title">Opposite rim bounce</string>
-    <string name="system_blur_rim_light_angle_range_title">Light spread</string>
-    <string name="system_blur_rim_glass_edge_width_title">Glass bevel depth</string>
-    <string name="system_blur_rim_glass_edge_pow_title">Edge sharpness</string>
-    <string name="system_blur_rim_glass_edge_pow_summary">Higher values concentrate the specular highlight closer to the outer edge</string>
-    <string name="system_blur_rim_liquid_refraction_title">Liquid refraction</string>
-    <string name="system_blur_rim_liquid_refraction_summary">Warps background content along the curved glass border</string>
-    <string name="system_blur_rim_liquid_bevel_width_title">Refraction bevel width</string>
-    <string name="system_blur_rim_liquid_chroma_title">Edge chromatic dispersion</string>
-    <string name="system_blur_rim_liquid_chroma_summary">Adds prismatic RGB color separation at refracting edges</string>
+    <!-- Shared glass effect presets -->
+    <string name="glass_effect_enable_title">Glass effect</string>
+    <string name="glass_effect_style_title">Glass style</string>
+    <string name="glass_effect_realistic_title">Realistic</string>
+    <string name="glass_effect_realistic_summary">Crisp refraction with bright specular edges</string>
+    <string name="glass_effect_natural_title">Natural</string>
+    <string name="glass_effect_natural_summary">Balanced clarity with refined edge highlights</string>
+    <string name="glass_effect_soft_title">Soft</string>
+    <string name="glass_effect_soft_summary">Smooth frosted blur with gentle diffused edges</string>
+    <string name="glass_effect_custom_label">Custom</string>
+
+    <string name="system_blur_surfaces_category">Surfaces</string>
 
     <!-- System blur live preview and current values UI -->
-    <string name="system_blur_preview_title">Blur preview</string>
-    <string name="system_blur_preview_description">Live preview of system blur, tint and glass rim</string>
+    <string name="system_blur_preview_title">Glass preview</string>
+    <string name="system_blur_preview_description">Live preview of system blur and glass effect</string>
     <string name="system_blur_preview_use_light_backdrop">Use light backdrop</string>
     <string name="system_blur_preview_use_dark_backdrop">Use dark backdrop</string>
     <string name="system_blur_preview_values_button">Values &amp; test</string>
-    <string name="system_blur_preview_dialog_title">Current blur values</string>
+    <string name="system_blur_preview_dialog_title">Current glass values</string>
     <string name="system_blur_preview_copy">Copy</string>
-    <string name="system_blur_preview_copied">Blur values copied to clipboard</string>
-    <string name="system_blur_preview_reset_rim">Reset rim</string>
-    <string name="system_blur_preview_rim_reset_done">Glass rim values reset to defaults</string>
+    <string name="system_blur_preview_copied">Glass values copied to clipboard</string>
+    <string name="system_blur_preview_reset_rim">Turn off glass</string>
+    <string name="system_blur_preview_rim_reset_done">Glass effect reset</string>
     <string name="system_blur_preview_state_on">On</string>
     <string name="system_blur_preview_state_off">Off</string>
     <string name="system_blur_preview_default_label">Default</string>

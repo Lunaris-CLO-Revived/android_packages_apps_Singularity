@@ -287,17 +287,33 @@ public class SystemBlurPreviewView extends LinearLayout {
         mPaint.setAntiAlias(true);
         mPaint.setStyle(Paint.Style.FILL);
         final int[] baseColors = mLightBackdrop
-                ? new int[]{0xFFD7E6FF, 0xFFF1E3FA, 0xFFD2F2EC}
-                : new int[]{0xFF0C1220, 0xFF1A1633, 0xFF0E1D28};
+                ? new int[]{0xFFDCE7FF, 0xFFF3E4FA, 0xFFFFE6D6}
+                : new int[]{0xFF120C18, 0xFF2B1822, 0xFF0E1020};
         mPaint.setShader(new LinearGradient(0f, 0f, w, h, baseColors, null, Shader.TileMode.CLAMP));
         canvas.drawRect(0f, 0f, w, h, mPaint);
 
-        // The edges of the wallpaper bands show how much detail the blur removes.
+        // Luminous curved arc behind the glass card highlights refraction and blur separation.
+        final float cx = w * 0.42f;
+        final float cy = h * 1.18f;
+        final float outerR = Math.max(w, h) * 0.92f;
+        mPaint.setShader(new android.graphics.RadialGradient(
+                cx, cy, outerR,
+                mLightBackdrop
+                        ? new int[]{0xFFF4D0B8, 0xFFD0988A, 0xFF9EA8E0, 0x00DCE7FF}
+                        : new int[]{0xFF1B0F1A, 0xFFFFC28A, 0xFF6B3E5E, 0x00120C18},
+                new float[]{0.38f, 0.56f, 0.72f, 1f},
+                Shader.TileMode.CLAMP));
+        canvas.drawCircle(cx, cy, outerR, mPaint);
+
+        mPaint.setShader(new android.graphics.RadialGradient(
+                w * 0.86f, h * 0.78f, Math.max(w, h) * 0.48f,
+                mLightBackdrop
+                        ? new int[]{0x998EA6FF, 0x33F6B4D0, 0x00FFFFFF}
+                        : new int[]{0xAA9A82FF, 0x44FF8A5B, 0x00000000},
+                new float[]{0f, 0.55f, 1f},
+                Shader.TileMode.CLAMP));
+        canvas.drawRect(0f, 0f, w, h, mPaint);
         mPaint.setShader(null);
-        mPaint.setColor(mLightBackdrop ? 0xFFADC7DD : 0xFF344C68);
-        canvas.drawOval(-0.40f * w, 0.28f * h, 1.14f * w, 1.72f * h, mPaint);
-        mPaint.setColor(mLightBackdrop ? 0xFF83BAB1 : 0xFF427873);
-        canvas.drawOval(0.30f * w, 0.54f * h, 1.74f * w, 1.68f * h, mPaint);
     }
 
     private void drawGlassSurface(
@@ -344,7 +360,19 @@ public class SystemBlurPreviewView extends LinearLayout {
         if (mState != null && mState.tintEnabled) {
             return mState.resolveTint(getContext(), 0);
         }
-        return mLightBackdrop ? 0x8AF4F6FA : 0x8A1E222B;
+        if (mState == null || !mState.rim.enabled) {
+            return mLightBackdrop ? 0x8AF4F6FA : 0x8A1E222B;
+        }
+        if (mState.rim.style == AxBlurCustomization.RIM_STYLE_LIQUID_GLASS) {
+            if (mState.rim.liquidChroma > 0f) {
+                return mLightBackdrop ? 0x36FFFFFF : 0x2614121C;
+            }
+            return mLightBackdrop ? 0x52F7F8FC : 0x421B1926;
+        }
+        if (mState.rim.style == AxBlurCustomization.RIM_STYLE_DIRECTIONAL_GLASS) {
+            return mLightBackdrop ? 0x54F7F8FC : 0x441B1926;
+        }
+        return mLightBackdrop ? 0x76F5F6FA : 0x66242230;
     }
 
     private boolean isSurfaceLight() {
