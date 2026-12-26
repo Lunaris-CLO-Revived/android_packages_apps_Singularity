@@ -11,9 +11,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
+import android.view.View;
+import android.view.WindowInsets;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.preference.Preference;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
@@ -67,6 +72,23 @@ public class AntiPeepingSettings extends SettingsPreferenceFragment {
                         Toast.LENGTH_SHORT).show();
                 return true;
             });
+        }
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        RecyclerView listView = getListView();
+        if (listView != null) {
+            final int baseBottom = listView.getPaddingBottom();
+            listView.setClipToPadding(false);
+            listView.setOnApplyWindowInsetsListener((v, insets) -> {
+                int bottom = insets.getInsets(WindowInsets.Type.systemBars()).bottom;
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(),
+                        v.getPaddingRight(), baseBottom + bottom);
+                return insets;
+            });
+            listView.requestApplyInsets();
         }
     }
 
